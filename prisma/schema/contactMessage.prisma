@@ -4,7 +4,8 @@ model ContactMessage {
   email            String?
   phone            String?
   userType         ContactUserType      @default(GENERAL)
-  subject          String
+  // Kept nullable for contact messages created before the simplified public form.
+  subject          String?
   message          String
   status           ContactMessageStatus @default(NEW)
   adminNote        String?

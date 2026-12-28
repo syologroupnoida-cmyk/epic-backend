@@ -17,3 +17,8 @@ export {
 } from './passwordReset.service.js';
 export { refreshTokens, logoutUser } from './tokens.service.js';
 export { updateProfile, changePassword } from './profile.service.js';
+export {
+  sendRegistrationEmailOtp,
+  verifyRegistrationEmailOtp,
+  checkRegistrationPhoneAvailability,
+} from './registrationVerification.service.js';

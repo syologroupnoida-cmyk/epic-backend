@@ -10,12 +10,13 @@ const PUBLIC_USER_SELECT = {
   role: true,
   isActive: true,
   emailVerifiedAt: true,
+  phoneVerifiedAt: true,
   avatarUrl: true,
   authProvider: true,
   createdAt: true,
 };
 
-export const createCustomer = async ({ firstName, lastName, email, phone, password }) => {
+export const createCustomer = async ({ firstName, lastName, email, phone, password, verified = false }) => {
   return createUserWithGeneratedId('CLIENT', ({ id }) =>
     prisma.user.create({
       data: {
@@ -27,6 +28,7 @@ export const createCustomer = async ({ firstName, lastName, email, phone, passwo
         password,
         role: 'CLIENT',
         authProvider: 'LOCAL',
+        ...(verified ? { emailVerifiedAt: new Date(), phoneVerifiedAt: new Date() } : {}),
         customerProfile: { create: {} },
       },
       select: PUBLIC_USER_SELECT,
@@ -40,6 +42,7 @@ export const createAgent = async ({
   email,
   phone,
   password,
+  verified = false,
 }) => {
   return createUserWithGeneratedId('VENDOR', ({ id }) =>
     prisma.user.create({
@@ -52,6 +55,7 @@ export const createAgent = async ({
         password,
         role: 'VENDOR',
         authProvider: 'LOCAL',
+        ...(verified ? { emailVerifiedAt: new Date(), phoneVerifiedAt: new Date() } : {}),
         // Every vendor completes the same KYC flow.
         vendorProfile: { create: {} },
       },
@@ -192,7 +196,11 @@ export const updateUserPassword = async (id, passwordHash) => {
 export const updateUserProfile = async (id, data) => {
   return prisma.user.update({
     where: { id },
-    data,
+    data: {
+      ...data,
+      // A changed number must be verified again before it is trusted.
+      ...(data.phone ? { phoneVerifiedAt: null } : {}),
+    },
     select: PUBLIC_USER_SELECT,
   });
 };

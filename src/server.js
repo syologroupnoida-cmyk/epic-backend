@@ -8,8 +8,10 @@ import {
   startOtpEmailConsumer,
   verifyMailTransport,
 } from './services/mail/index.js';
+import { initializeSocketServer, closeSocketServer } from './services/socket/index.js';
 
 const server = http.createServer(app);
+initializeSocketServer(server);
 
 const start = async () => {
   await connectDatabase();
@@ -28,6 +30,9 @@ const start = async () => {
 
 const shutdown = async (signal) => {
   console.log(`[server] ${signal} received. Shutting down gracefully...`);
+  await closeSocketServer().catch((err) => {
+    console.error('[server] Error during Socket.IO shutdown:', err);
+  });
   server.close(async (err) => {
     if (err) {
       console.error('[server] Error during HTTP server shutdown:', err);

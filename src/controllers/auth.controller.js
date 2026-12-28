@@ -12,9 +12,24 @@ import {
   readRefreshToken,
 } from '../utils/cookies.js';
 
+export const sendRegistrationEmailOtp = asyncHandler(async (req, res) => {
+  const result = await authService.sendRegistrationEmailOtp(req.body);
+  return sendSuccess(res, { message: 'Email verification code sent.', data: result });
+});
+
+export const verifyRegistrationEmailOtp = asyncHandler(async (req, res) => {
+  const result = await authService.verifyRegistrationEmailOtp(req.body);
+  return sendSuccess(res, { message: 'Email verified for registration.', data: result });
+});
+
+export const checkRegistrationPhone = asyncHandler(async (req, res) => {
+  const result = await authService.checkRegistrationPhoneAvailability(req.body);
+  return sendSuccess(res, { message: 'Phone number is available.', data: result });
+});
+
 export const register = asyncHandler(async (req, res) => {
-  const { firstName, lastName, email, phone, password, role } = req.body;
-  const args = { firstName, lastName, email, phone, password };
+  const { firstName, lastName, email, phone, password, role, emailVerificationToken, phoneVerificationToken } = req.body;
+  const args = { firstName, lastName, email, phone, password, emailVerificationToken, phoneVerificationToken };
 
   const result =
     role === 'VENDOR'
@@ -23,7 +38,7 @@ export const register = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Account registered. Please verify your email to continue.',
+    message: 'Account registered with verified email and phone.',
     data: result,
   });
 });

@@ -11,18 +11,12 @@ const pageQuery = {
 
 export const createContactMessageSchema = z.object({
   name: z.string().trim().min(2, 'name must be at least 2 characters long').max(120),
-  email: z.string().trim().email('email must be valid').max(254).optional(),
-  phone: phone.optional(),
-  userType: z.enum(['CLIENT', 'VENDOR', 'GENERAL']).default('GENERAL'),
-  subject: z.string().trim().min(3, 'subject must be at least 3 characters long').max(160),
+  email: z.string().trim().email('email must be valid').max(254),
+  phone,
   message: z.string().trim().min(10, 'message must be at least 10 characters long').max(4000),
   // Honeypot: website must stay empty. Real users never see this input.
   website: z.string().max(0, 'Invalid submission.').optional(),
-}).strict().superRefine((payload, ctx) => {
-  if (!payload.email && !payload.phone) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['email'], message: 'Provide at least one of email or phone.' });
-  }
-});
+}).strict();
 
 export const contactMessageIdParamsSchema = z.object({ messageId: id }).strict();
 

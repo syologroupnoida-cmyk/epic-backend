@@ -4,6 +4,7 @@ import * as userRepo from '../../repositories/user.repository.js';
 import * as kycRepo from '../../repositories/vendorKyc.repository.js';
 import * as refreshRepo from '../../repositories/refreshToken.repository.js';
 import { sanitizeUser } from './_helpers.js';
+import { normalizeIndianMobile } from '../sms/msg91.provider.js';
 
 // -----------------------------------------------------------------------------
 // Update self profile (any authenticated role)
@@ -17,6 +18,7 @@ export const updateProfile = async ({ userId, data }) => {
   // Phone uniqueness pre-check — Prisma will still throw P2002 on race, but
   // pre-checking gives a friendlier error code + message.
   if (data.phone) {
+    data.phone = normalizeIndianMobile(data.phone);
     const taken = await userRepo.isPhoneTakenByAnother({ userId, phone: data.phone });
     if (taken) {
       throw ApiError.conflict('This phone number is already in use by another account.', {

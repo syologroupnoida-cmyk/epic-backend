@@ -8,6 +8,7 @@ import contactMessageRoutes from './contactMessage.routes.js';
 import { listPublicPlans } from '../../controllers/vendorSubscription.controller.js';
 import shopRoutes from './shop.routes.js';
 import shopCustomerRoutes from './shopCustomer.routes.js';
+import notificationRoutes from './notifications.routes.js';
 
 const router = Router();
 router.use('/auth', authRoutes);
@@ -21,4 +22,5 @@ router.use('/', shopRoutes);
 // Customer authentication applies only to /shop customer actions. Mounting it
 // at '/' would run the CLIENT role check for unrelated /admin and /marketplace URLs.
 router.use('/shop', shopCustomerRoutes);
+router.use('/notifications', notificationRoutes);
 export default router;

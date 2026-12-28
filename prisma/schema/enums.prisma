@@ -12,6 +12,22 @@ enum EmailOtpPurpose {
   AADHAAR_VERIFICATION
 }
 
+enum RegistrationVerificationChannel {
+  EMAIL
+  PHONE
+}
+
+enum NotificationType {
+  GENERAL
+  KYC_SUBMITTED
+  KYC_APPROVED
+  KYC_REJECTED
+  LEAD_ASSIGNED
+  PAYMENT_STATUS_CHANGED
+  ORDER_STATUS_CHANGED
+  SALES_MEETING_STATUS_CHANGED
+}
+
 enum KycStatus {
   PENDING
   SUBMITTED
@@ -207,6 +223,7 @@ enum EcommerceInventoryMovementType {
   RETURN_RECEIVED
   DAMAGED
 }
+
 enum EcommerceOrderStatus {
   PAYMENT_PENDING
   PAID

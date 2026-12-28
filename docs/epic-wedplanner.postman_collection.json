@@ -27,6 +27,66 @@
       "name": "Registration and email",
       "item": [
         {
+          "name": "Check registration phone availability",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/api/v1/auth/registration/phone/check-availability",
+            "description": "Set registrationPhone to your test mobile number. After this check, complete phone verification in the frontend MSG91 widget and set msg91AccessToken to the returned access token for that same number.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{registrationPhone}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send registration email OTP",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/api/v1/auth/registration/email/send-otp",
+            "description": "Set registrationEmail to the vendorEmail or clientEmail used by the Register request you intend to run.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{registrationEmail}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify registration email OTP",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/api/v1/auth/registration/email/verify-otp",
+            "description": "Set registrationEmailOtp to the code from your inbox. A successful response saves emailVerificationToken for registration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{registrationEmail}}\",\n  \"otp\": \"{{registrationEmailOtp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const token = pm.response.json().data?.verificationToken;",
+                  "  if (token && pm.environment.name) pm.environment.set('emailVerificationToken', token);",
+                  "  else if (token) pm.collectionVariables.set('emailVerificationToken', token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
           "name": "Register vendor",
           "request": {
             "method": "POST",
@@ -39,7 +99,7 @@
             "url": "{{baseUrl}}/api/v1/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{vendorEmail}}\",\n  \"phone\": \"9876543210\",\n  \"password\": \"{{vendorPassword}}\",\n  \"role\": \"VENDOR\"\n}",
+              "raw": "{\n  \"firstName\": \"Asha\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{vendorEmail}}\",\n  \"phone\": \"{{registrationPhone}}\",\n  \"password\": \"{{vendorPassword}}\",\n  \"emailVerificationToken\": \"{{emailVerificationToken}}\",\n  \"phoneVerificationToken\": \"{{msg91AccessToken}}\",\n  \"role\": \"VENDOR\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -84,7 +144,7 @@
             "url": "{{baseUrl}}/api/v1/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Riya\",\n  \"lastName\": \"Mehta\",\n  \"email\": \"{{clientEmail}}\",\n  \"phone\": \"9876543211\",\n  \"password\": \"{{clientPassword}}\",\n  \"role\": \"CLIENT\"\n}",
+              "raw": "{\n  \"firstName\": \"Riya\",\n  \"lastName\": \"Mehta\",\n  \"email\": \"{{clientEmail}}\",\n  \"phone\": \"{{registrationPhone}}\",\n  \"password\": \"{{clientPassword}}\",\n  \"emailVerificationToken\": \"{{emailVerificationToken}}\",\n  \"phoneVerificationToken\": \"{{msg91AccessToken}}\",\n  \"role\": \"CLIENT\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2776,8 +2836,8 @@
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "url": "{{baseUrl}}/api/v1/contact-us",
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"rahul@example.com\",\n  \"phone\": \"9876543210\",\n  \"userType\": \"CLIENT\",\n  \"subject\": \"Need help with an enquiry\",\n  \"message\": \"I need help finding a wedding planning vendor.\",\n  \"website\": \"\"\n}", "options": { "raw": { "language": "json" } } },
-            "description": "Requires name, subject, message, and at least one of email or phone. userType is CLIENT, VENDOR, or GENERAL. Keep website empty; it is an invisible anti-spam field.",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Rahul Sharma\",\n  \"email\": \"rahul@example.com\",\n  \"phone\": \"9876543210\",\n  \"message\": \"I need help finding a wedding planning vendor.\"\n}", "options": { "raw": { "language": "json" } } },
+            "description": "Requires name, email, a 10-digit Indian mobile number, and a message of 10 to 4000 characters. The optional website honeypot must be empty if supplied.",
             "auth": { "type": "noauth" }
           },
           "response": [],

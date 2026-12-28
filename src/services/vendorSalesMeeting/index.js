@@ -2,6 +2,7 @@ import { ApiError } from '../../utils/ApiError.js';
 import * as meetingRepo from '../../repositories/vendorSalesMeeting.repository.js';
 import { createVendorSalesMeetingEvent } from '../googleCalendar/index.js';
 import { sendVendorSalesMeetingNotice } from '../mail/index.js';
+import { notifyAdminsSafely, notifySafely } from '../notification/index.js';
 
 const pageInfo = (total, page, limit) => ({
   total, page, limit, totalPages: Math.ceil(total / limit), hasNextPage: page * limit < total, hasPrevPage: page > 1,
@@ -45,9 +46,17 @@ const requireMeeting = async (meetingId) => {
   return meeting;
 };
 
-export const requestMeeting = async ({ vendorUserId, payload }) => serializeVendorMeeting(
-  await meetingRepo.create({ vendorUserId, payload }),
-);
+export const requestMeeting = async ({ vendorUserId, payload }) => {
+  const meeting = await meetingRepo.create({ vendorUserId, payload });
+  await notifyAdminsSafely({
+    type: 'SALES_MEETING_STATUS_CHANGED',
+    title: 'New vendor meeting request',
+    message: 'A vendor requested a sales meeting.',
+    actionUrl: `/admin/sales-meetings/${meeting.id}`,
+    metadata: { meetingId: meeting.id, vendorUserId },
+  });
+  return serializeVendorMeeting(meeting);
+};
 
 export const listMyMeetings = async ({ vendorUserId, query }) => {
   const { meetings, total } = await meetingRepo.listForVendor({ vendorUserId, ...query });
@@ -126,6 +135,15 @@ export const reviewMeeting = async ({ meetingId, adminId, payload }) => {
       vendorMessage: updatedMeeting.vendorMessage,
       meetingUrl: updatedMeeting.status === 'CONFIRMED' ? updatedMeeting.meetingUrl : null,
     }).catch((error) => console.error('[sales-meeting] Could not queue vendor email:', error?.message));
+
+    await notifySafely({
+      userId: vendor.userId,
+      type: 'SALES_MEETING_STATUS_CHANGED',
+      title: `Meeting ${updatedMeeting.status.toLowerCase()}`,
+      message: updatedMeeting.vendorMessage || `Your meeting status is now ${updatedMeeting.status}.`,
+      actionUrl: `/vendor/sales-meetings/${updatedMeeting.id}`,
+      metadata: { meetingId: updatedMeeting.id, status: updatedMeeting.status },
+    });
   }
 
   return serializeAdminMeeting(updatedMeeting);

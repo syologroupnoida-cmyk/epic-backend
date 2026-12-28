@@ -8,6 +8,7 @@ import {
   sendVendorApprovedNotice,
   sendVendorRejectedNotice,
 } from '../mail/index.js';
+import { notifyAdminsSafely, notifySafely } from '../notification/index.js';
 
 // Vendor-facing login page. Centralized here so all KYC outcome emails point
 // to the same URL — change once when the frontend route changes.
@@ -218,6 +219,14 @@ export const submitMyKyc = async ({ vendorUserId, payload }) => {
     documents,
   });
 
+  await notifyAdminsSafely({
+    type: 'KYC_SUBMITTED',
+    title: 'New vendor KYC submitted',
+    message: `${payload.companyName} submitted KYC for review.`,
+    actionUrl: `/admin/vendors/${vendorUserId}/kyc`,
+    metadata: { vendorUserId },
+  });
+
   return {
     kycStatus: updatedProfile.kycStatus,
     kyc,
@@ -288,6 +297,15 @@ export const approveVendorKyc = async ({ vendorUserId, adminId }) => {
     console.error('[kyc] Failed to send vendor-approved notice:', err?.message),
   );
 
+  await notifySafely({
+    userId: vendorUserId,
+    type: 'KYC_APPROVED',
+    title: 'KYC approved',
+    message: 'Your business verification was approved.',
+    actionUrl: '/vendor/dashboard',
+    metadata: { reviewedBy: adminId },
+  });
+
   return {
     kycStatus: updatedProfile.kycStatus,
     kyc,
@@ -344,6 +362,15 @@ export const rejectVendorKyc = async ({ vendorUserId, adminId, reason }) => {
   }).catch((err) =>
     console.error('[kyc] Failed to send vendor-rejected notice:', err?.message),
   );
+
+  await notifySafely({
+    userId: vendorUserId,
+    type: 'KYC_REJECTED',
+    title: 'KYC needs changes',
+    message: reason,
+    actionUrl: '/vendor/kyc',
+    metadata: { reviewedBy: adminId },
+  });
 
   return {
     kycStatus: updatedProfile.kycStatus,

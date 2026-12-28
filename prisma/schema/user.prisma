@@ -13,18 +13,20 @@ model User {
   role            UserRole     @default(CLIENT)
   isActive        Boolean      @default(true)
   emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  refreshTokens   RefreshToken[]
-  emailOtps       EmailOtp[]
-  vendorProfile   VendorProfile?
-  customerProfile CustomerProfile?
-  ecommerceAddresses EcommerceAddress[]
-  ecommerceCart EcommerceCart?
+  refreshTokens          RefreshToken[]
+  emailOtps              EmailOtp[]
+  vendorProfile          VendorProfile?
+  customerProfile        CustomerProfile?
+  ecommerceAddresses     EcommerceAddress[]
+  ecommerceCart          EcommerceCart?
   ecommerceWishlistItems EcommerceWishlistItem[]
-  ecommerceOrders EcommerceOrder[]
-  payments        Payment[]
+  ecommerceOrders        EcommerceOrder[]
+  payments               Payment[]
+  notifications          Notification[]
 
   @@index([role])
   @@map("users")

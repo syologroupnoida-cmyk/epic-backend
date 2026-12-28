@@ -91,6 +91,15 @@ const envSchema = z
       .nonnegative()
       .default(60),
 
+    REGISTRATION_VERIFICATION_TOKEN_TTL_MINUTES: z.coerce
+      .number().int().positive().default(30),
+
+    // MSG91 OTP Widget: the frontend performs the OTP interaction and sends
+    // its one-time access token to this backend during registration.
+    MSG91_AUTH_KEY: z.string().min(10).optional(),
+    MSG91_BASE_URL: z.string().url().default("https://api.msg91.com"),
+    MSG91_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
+
     // ---- Google OAuth ----
     GOOGLE_CLIENT_ID: z
       .string({ required_error: "GOOGLE_CLIENT_ID is required" })
@@ -143,6 +152,10 @@ const envSchema = z
   .refine((data) => data.PAYMENTS_MODE !== "LIVE" || (data.RAZORPAY_KEY_ID && data.RAZORPAY_KEY_SECRET && data.RAZORPAY_WEBHOOK_SECRET), {
     message: "Razorpay key ID, key secret, and webhook secret are required in LIVE payment mode",
     path: ["RAZORPAY_KEY_ID"],
+  })
+  .refine((data) => !["staging", "production"].includes(data.NODE_ENV) || data.MSG91_AUTH_KEY, {
+    message: "MSG91_AUTH_KEY is required in staging and production",
+    path: ["MSG91_AUTH_KEY"],
   });
 
 const parsed = envSchema.safeParse(process.env);

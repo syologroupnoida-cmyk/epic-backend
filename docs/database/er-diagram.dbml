@@ -256,14 +256,14 @@ Enum "PaymentStatus" {
 }
 
 Table "cities" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "name" TEXT [not null]
   "slug" TEXT [not null]
   "stateName" TEXT [not null]
   "countryCode" TEXT [not null, default: 'IN']
   "isActive" BOOLEAN [not null, default: true]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "cities_pkey"]
@@ -274,7 +274,7 @@ Table "cities" {
 }
 
 Table "contact_messages" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "name" TEXT [not null]
   "email" TEXT
   "phone" TEXT
@@ -286,7 +286,7 @@ Table "contact_messages" {
   "handledByAdminId" TEXT
   "handledAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "contact_messages_pkey"]
@@ -299,7 +299,7 @@ Table "contact_messages" {
 Table "customer_profiles" {
   "userId" TEXT [not null]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     userId [pk, name: "customer_profiles_pkey"]
@@ -307,7 +307,7 @@ Table "customer_profiles" {
 }
 
 Table "ecommerce_categories" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "name" TEXT [not null]
   "slug" TEXT [not null]
   "description" TEXT
@@ -316,7 +316,7 @@ Table "ecommerce_categories" {
   "isActive" BOOLEAN [not null, default: true]
   "sortOrder" INTEGER [not null, default: 0]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_categories_pkey"]
@@ -326,7 +326,7 @@ Table "ecommerce_categories" {
 }
 
 Table "ecommerce_subcategories" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "categoryId" TEXT [not null]
   "name" TEXT [not null]
   "slug" TEXT [not null]
@@ -335,7 +335,7 @@ Table "ecommerce_subcategories" {
   "isActive" BOOLEAN [not null, default: true]
   "sortOrder" INTEGER [not null, default: 0]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_subcategories_pkey"]
@@ -346,7 +346,7 @@ Table "ecommerce_subcategories" {
 }
 
 Table "ecommerce_products" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "categoryId" TEXT [not null]
   "subcategoryId" TEXT
   "title" TEXT [not null]
@@ -363,7 +363,7 @@ Table "ecommerce_products" {
   "publishedAt" TIMESTAMP(3)
   "archivedAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_products_pkey"]
@@ -375,7 +375,7 @@ Table "ecommerce_products" {
 }
 
 Table "ecommerce_product_images" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "productId" TEXT [not null]
   "url" TEXT [not null]
   "publicId" TEXT
@@ -391,14 +391,14 @@ Table "ecommerce_product_images" {
 }
 
 Table "ecommerce_product_variants" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "productId" TEXT [not null]
   "sku" TEXT [not null]
   "barcode" TEXT
   "optionValues" JSONB
-  "mrpAmountPaise" INTEGER [not null]
-  "saleAmountPaise" INTEGER [not null]
-  "costAmountPaise" INTEGER
+  "mrpAmountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
+  "saleAmountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
+  "costAmountPaise" INTEGER [note: 'Amount in paise. 100 paise equal one rupee.']
   "weightGrams" INTEGER
   "imageUrl" TEXT
   "isActive" BOOLEAN [not null, default: true]
@@ -407,7 +407,7 @@ Table "ecommerce_product_variants" {
   "reservedQuantity" INTEGER [not null, default: 0]
   "lowStockThreshold" INTEGER [not null, default: 5]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_product_variants_pkey"]
@@ -418,7 +418,7 @@ Table "ecommerce_product_variants" {
 }
 
 Table "ecommerce_inventory_movements" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "variantId" TEXT [not null]
   "type" EcommerceInventoryMovementType [not null]
   "quantity" INTEGER [not null]
@@ -433,7 +433,7 @@ Table "ecommerce_inventory_movements" {
 }
 
 Table "ecommerce_addresses" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "userId" TEXT [not null]
   "fullName" TEXT [not null]
   "phone" TEXT [not null]
@@ -446,7 +446,7 @@ Table "ecommerce_addresses" {
   "countryCode" TEXT [not null, default: 'IN']
   "isDefault" BOOLEAN [not null, default: false]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_addresses_pkey"]
@@ -455,10 +455,10 @@ Table "ecommerce_addresses" {
 }
 
 Table "ecommerce_carts" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "userId" TEXT [not null]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_carts_pkey"]
@@ -467,12 +467,12 @@ Table "ecommerce_carts" {
 }
 
 Table "ecommerce_cart_items" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "cartId" TEXT [not null]
   "variantId" TEXT [not null]
   "quantity" INTEGER [not null]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_cart_items_pkey"]
@@ -481,7 +481,7 @@ Table "ecommerce_cart_items" {
 }
 
 Table "ecommerce_wishlist_items" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "userId" TEXT [not null]
   "productId" TEXT [not null]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
@@ -494,15 +494,15 @@ Table "ecommerce_wishlist_items" {
 }
 
 Table "ecommerce_orders" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "orderNumber" TEXT [not null]
   "userId" TEXT [not null]
   "status" EcommerceOrderStatus [not null, default: 'PAYMENT_PENDING']
-  "subtotalAmountPaise" INTEGER [not null]
-  "taxAmountPaise" INTEGER [not null, default: 0]
-  "shippingAmountPaise" INTEGER [not null, default: 0]
-  "totalAmountPaise" INTEGER [not null]
-  "addressSnapshot" JSONB [not null]
+  "subtotalAmountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
+  "taxAmountPaise" INTEGER [not null, default: 0, note: 'Amount in paise. 100 paise equal one rupee.']
+  "shippingAmountPaise" INTEGER [not null, default: 0, note: 'Amount in paise. 100 paise equal one rupee.']
+  "totalAmountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
+  "addressSnapshot" JSONB [not null, note: 'Delivery address recorded for this order.']
   "reservedUntil" TIMESTAMP(3)
   "cancellationReason" TEXT
   "returnReason" TEXT
@@ -512,7 +512,7 @@ Table "ecommerce_orders" {
   "shippedAt" TIMESTAMP(3)
   "deliveredAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "ecommerce_orders_pkey"]
@@ -523,13 +523,13 @@ Table "ecommerce_orders" {
 }
 
 Table "ecommerce_order_items" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "orderId" TEXT [not null]
   "variantId" TEXT [not null]
-  "productSnapshot" JSONB [not null]
-  "unitAmountPaise" INTEGER [not null]
+  "productSnapshot" JSONB [not null, note: 'Product details recorded at order time.']
+  "unitAmountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
   "quantity" INTEGER [not null]
-  "totalAmountPaise" INTEGER [not null]
+  "totalAmountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
 
   Indexes {
@@ -539,9 +539,9 @@ Table "ecommerce_order_items" {
 }
 
 Table "email_otps" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a UUID when omitted.']
   "userId" TEXT [not null]
-  "codeHash" TEXT [not null]
+  "codeHash" TEXT [not null, note: 'SHA-256 hash of the one-time code.']
   "purpose" EmailOtpPurpose [not null]
   "expiresAt" TIMESTAMP(3) [not null]
   "consumedAt" TIMESTAMP(3)
@@ -556,7 +556,7 @@ Table "email_otps" {
 }
 
 Table "imported_businesses" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "slug" TEXT [not null]
   "keyword" TEXT
   "location" TEXT
@@ -579,7 +579,7 @@ Table "imported_businesses" {
   "lastContactedAt" TIMESTAMP(3)
   "registeredVendorUserId" TEXT
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "imported_businesses_pkey"]
@@ -594,7 +594,7 @@ Table "imported_businesses" {
 }
 
 Table "business_import_batches" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "fileName" TEXT [not null]
   "totalRows" INTEGER [not null]
   "importedRows" INTEGER [not null]
@@ -612,7 +612,7 @@ Table "business_import_batches" {
 }
 
 Table "leads" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "leadType" LeadType [not null]
   "sourceType" LeadSourceType [not null]
   "targetVendorUserId" TEXT
@@ -641,7 +641,7 @@ Table "leads" {
   "closureReason" TEXT
   "expiresAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "leads_pkey"]
@@ -656,7 +656,7 @@ Table "leads" {
 }
 
 Table "lead_purchases" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "leadId" TEXT [not null]
   "vendorUserId" TEXT [not null]
   "subscriptionPlanId" TEXT
@@ -664,7 +664,7 @@ Table "lead_purchases" {
   "status" LeadPurchaseStatus [not null, default: 'PAID']
   "purchasedAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "lead_purchases_pkey"]
@@ -675,14 +675,14 @@ Table "lead_purchases" {
 }
 
 Table "notifications" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "userId" TEXT [not null]
   "type" NotificationType [not null]
   "title" TEXT [not null]
   "message" TEXT [not null]
   "actionUrl" TEXT
   "metadata" JSONB
-  "readAt" TIMESTAMP(3)
+  "readAt" TIMESTAMP(3) [note: 'Null until the notification is read.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
 
   Indexes {
@@ -692,18 +692,18 @@ Table "notifications" {
 }
 
 Table "payments" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "userId" TEXT [not null]
   "purpose" PaymentPurpose [not null]
   "referenceId" TEXT [not null]
-  "amountPaise" INTEGER [not null]
+  "amountPaise" INTEGER [not null, note: 'Amount in paise. 100 paise equal one rupee.']
   "currency" TEXT [not null, default: 'INR']
   "status" PaymentStatus [not null, default: 'CREATED']
   "gateway" TEXT [not null, default: 'RAZORPAY']
   "gatewayOrderId" TEXT
   "gatewayPaymentId" TEXT
   "gatewayRefundId" TEXT
-  "refundAmountPaise" INTEGER
+  "refundAmountPaise" INTEGER [note: 'Amount in paise. 100 paise equal one rupee.']
   "refundStatus" TEXT
   "refundRequestedAt" TIMESTAMP(3)
   "refundedAt" TIMESTAMP(3)
@@ -711,7 +711,7 @@ Table "payments" {
   "failureDescription" TEXT
   "paidAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "payments_pkey"]
@@ -725,7 +725,7 @@ Table "payments" {
 }
 
 Table "payment_webhook_events" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "gateway" TEXT [not null, default: 'RAZORPAY']
   "gatewayEventId" TEXT
   "eventType" TEXT [not null]
@@ -741,10 +741,10 @@ Table "payment_webhook_events" {
 }
 
 Table "refresh_tokens" {
-  "id" TEXT [not null]
-  "token" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a UUID when omitted.']
+  "token" TEXT [not null, note: 'SHA-256 hash of the refresh token. The raw JWT is issued to the client.']
   "userId" TEXT [not null]
-  "isRevoked" BOOLEAN [not null, default: false]
+  "isRevoked" BOOLEAN [not null, default: false, note: 'Set on logout or rotation to invalidate this token.']
   "expiresAt" TIMESTAMP(3) [not null]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
 
@@ -757,16 +757,16 @@ Table "refresh_tokens" {
 }
 
 Table "registration_verifications" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a UUID when omitted.']
   "channel" RegistrationVerificationChannel [not null]
-  "identifier" TEXT [not null]
-  "codeHash" TEXT [not null]
+  "identifier" TEXT [not null, note: 'Normalized email address for the registration email challenge.']
+  "codeHash" TEXT [not null, note: 'SHA-256 hash of the registration code.']
   "attempts" INTEGER [not null, default: 0]
   "expiresAt" TIMESTAMP(3) [not null]
   "verifiedAt" TIMESTAMP(3)
-  "tokenHash" TEXT
+  "tokenHash" TEXT [note: 'SHA-256 hash of the token issued after email verification.']
   "tokenExpiresAt" TIMESTAMP(3)
-  "consumedAt" TIMESTAMP(3)
+  "consumedAt" TIMESTAMP(3) [note: 'Set when registration consumes the verification token.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
 
   Indexes {
@@ -778,7 +778,7 @@ Table "registration_verifications" {
 }
 
 Table "service_categories" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "name" TEXT [not null]
   "slug" TEXT [not null]
   "description" TEXT
@@ -787,7 +787,7 @@ Table "service_categories" {
   "offeringKind" OfferingKind [not null, default: 'SERVICE']
   "isActive" BOOLEAN [not null, default: true]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "service_categories_pkey"]
@@ -798,7 +798,7 @@ Table "service_categories" {
 }
 
 Table "service_subcategories" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "name" TEXT [not null]
   "slug" TEXT [not null]
   "description" TEXT
@@ -807,7 +807,7 @@ Table "service_subcategories" {
   "serviceCategoryId" TEXT [not null]
   "isActive" BOOLEAN [not null, default: true]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "service_subcategories_pkey"]
@@ -819,7 +819,7 @@ Table "service_subcategories" {
 }
 
 Table "subscription_plans" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "code" TEXT [not null]
   "kind" SubscriptionPlanKind [not null]
   "displayName" TEXT [not null]
@@ -827,8 +827,8 @@ Table "subscription_plans" {
   "monthlyPrice" INTEGER [not null]
   "directLeadPrice" INTEGER [not null]
   "walletCreditPerBillingCycle" INTEGER [not null, default: 0]
-  "maxActiveServiceListings" INTEGER [not null]
-  "maxActiveVenueProperties" INTEGER [not null]
+  "maxActiveServiceListings" INTEGER [not null, note: 'Active service listing capacity shown on the dashboard. Drafts are excluded.']
+  "maxActiveVenueProperties" INTEGER [not null, note: 'Active venue capacity shown on the dashboard. Drafts are excluded.']
   "maxDirectLeadPurchasesPerMonth" INTEGER [not null]
   "maxSharedLeadPurchasesPerMonth" INTEGER [not null]
   "maxMediaPerListing" INTEGER [not null]
@@ -840,10 +840,10 @@ Table "subscription_plans" {
   "sortOrder" INTEGER [not null, default: 0]
   "isFeatured" BOOLEAN [not null, default: false]
   "isActive" BOOLEAN [not null, default: false]
-  "isDefault" BOOLEAN [not null, default: false]
+  "isDefault" BOOLEAN [not null, default: false, note: 'The active default Free plan applies when there is no eligible paid subscription.']
   "isPurchasable" BOOLEAN [not null, default: true]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "subscription_plans_pkey"]
@@ -854,21 +854,21 @@ Table "subscription_plans" {
 }
 
 Table "users" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Application-generated identifier with a role prefix and six digits.']
   "firstName" TEXT [not null]
   "lastName" TEXT [not null]
   "email" TEXT [not null]
   "phone" TEXT
-  "password" TEXT
-  "googleId" TEXT
+  "password" TEXT [note: 'Bcrypt hash for password login. Can be null for Google sign-in.']
+  "googleId" TEXT [note: 'Google account identifier used for Google sign-in.']
   "avatarUrl" TEXT
   "authProvider" AuthProvider [not null, default: 'LOCAL']
   "role" UserRole [not null, default: 'CLIENT']
-  "isActive" BOOLEAN [not null, default: true]
+  "isActive" BOOLEAN [not null, default: true, note: 'Account access switch independent of vendor KYC review.']
   "emailVerifiedAt" TIMESTAMP(3)
-  "phoneVerifiedAt" TIMESTAMP(3)
+  "phoneVerifiedAt" TIMESTAMP(3) [note: 'Registration checks the phone through MSG91 before creating the account.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "users_pkey"]
@@ -880,15 +880,15 @@ Table "users" {
 }
 
 Table "vendor_capabilities" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "vendorUserId" TEXT [not null]
   "serviceSubcategoryId" TEXT [not null]
-  "status" CapabilityStatus [not null, default: 'PENDING']
+  "status" CapabilityStatus [not null, default: 'PENDING', note: 'Listing creation requires an approved capability and an active category and subcategory.']
   "source" CapabilitySource [not null, default: 'KYC']
   "reviewedAt" TIMESTAMP(3)
   "reviewedByAdminId" TEXT
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "vendor_capabilities_pkey"]
@@ -902,11 +902,11 @@ Table "vendor_kyc" {
   "vendorUserId" TEXT [not null]
   "businessName" TEXT
   "contactPerson" TEXT
-  "logoName" TEXT
+  "logoName" TEXT [note: 'Legacy field. Public logos use vendor_profiles.logoUrl and logoPublicId.']
   "description" TEXT
   "whatsappNumber" TEXT
   "primaryCityId" TEXT
-  "primaryOperatingCity" TEXT
+  "primaryOperatingCity" TEXT [note: 'Operating city name recorded at submission.']
   "serviceCategoryIds" "TEXT[]" [default: `ARRAY[]::TEXT[]`]
   "serviceSubcategoryIds" "TEXT[]" [default: `ARRAY[]::TEXT[]`]
   "addressStreet" TEXT
@@ -917,7 +917,7 @@ Table "vendor_kyc" {
   "addressCountryCode" TEXT [not null, default: 'IN']
   "source" "TEXT[]" [default: `ARRAY[]::TEXT[]`]
   "sourceNote" TEXT
-  "declaredDocumentStatus" JSONB
+  "declaredDocumentStatus" JSONB [note: 'Document checklist at submission. Admin review uses isVerified on each document.']
   "companyName" TEXT
   "companyType" CompanyType
   "companySinceYears" INTEGER
@@ -950,22 +950,22 @@ Table "vendor_kyc" {
 }
 
 Table "vendor_kyc_documents" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a UUID when omitted.']
   "vendorUserId" TEXT [not null]
   "type" KycDocumentType [not null]
-  "documentNumber" TEXT
+  "documentNumber" TEXT [note: 'Aadhaar retains only the last four digits with a masked prefix. PAN, GSTIN and CIN use normalized numbers.']
   "documentUrl" TEXT
-  "documentPublicId" TEXT
-  "isVerified" BOOLEAN [not null, default: false]
+  "documentPublicId" TEXT [note: 'Cloudinary asset identifier scoped to the vendor and document purpose.']
+  "isVerified" BOOLEAN [not null, default: false, note: 'Saving a document leaves it unverified until admin approval.']
   "verifiedAt" TIMESTAMP(3)
   "verifiedByAdminId" TEXT
   "notes" TEXT
-  "thirdPartyVerified" BOOLEAN [not null, default: false]
-  "thirdPartyProvider" TEXT
-  "thirdPartyVerifiedAt" TIMESTAMP(3)
-  "thirdPartyResponse" JSONB
+  "thirdPartyVerified" BOOLEAN [not null, default: false, note: 'Legacy provider field retained for compatibility with older records.']
+  "thirdPartyProvider" TEXT [note: 'Legacy provider field retained for compatibility with older records.']
+  "thirdPartyVerifiedAt" TIMESTAMP(3) [note: 'Legacy provider field retained for compatibility with older records.']
+  "thirdPartyResponse" JSONB [note: 'Legacy provider field retained for compatibility with older records.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "vendor_kyc_documents_pkey"]
@@ -974,7 +974,7 @@ Table "vendor_kyc_documents" {
 }
 
 Table "vendor_listings" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "vendorUserId" TEXT [not null]
   "listingType" OfferingKind [not null, default: 'SERVICE']
   "title" TEXT [not null]
@@ -994,7 +994,7 @@ Table "vendor_listings" {
   "pauseReason" TEXT
   "archivedAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "vendor_listings_pkey"]
@@ -1006,17 +1006,17 @@ Table "vendor_listings" {
 }
 
 Table "vendor_listing_revisions" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "listingId" TEXT [not null]
   "vendorUserId" TEXT [not null]
-  "payload" JSONB [not null]
+  "payload" JSONB [not null, note: 'Proposed changes to an existing listing pending review.']
   "status" ListingRevisionStatus [not null, default: 'DRAFT']
   "submittedAt" TIMESTAMP(3)
   "reviewedAt" TIMESTAMP(3)
   "reviewedByAdminId" TEXT
   "rejectionReason" TEXT
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "vendor_listing_revisions_pkey"]
@@ -1027,7 +1027,7 @@ Table "vendor_listing_revisions" {
 }
 
 Table "listing_service_areas" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "listingId" TEXT [not null]
   "cityId" TEXT [not null]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
@@ -1040,14 +1040,14 @@ Table "listing_service_areas" {
 }
 
 Table "listing_service_components" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "listingId" TEXT [not null]
   "serviceSubcategoryId" TEXT [not null]
   "price" INTEGER
   "metadata" JSONB
   "sortOrder" INTEGER [not null, default: 0]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "listing_service_components_pkey"]
@@ -1057,14 +1057,14 @@ Table "listing_service_components" {
 }
 
 Table "listing_media" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "listingId" TEXT [not null]
   "url" TEXT [not null]
   "publicId" TEXT [not null]
   "mediaType" ListingMediaType [not null, default: 'IMAGE']
   "sortOrder" INTEGER [not null, default: 0]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "listing_media_pkey"]
@@ -1075,16 +1075,16 @@ Table "listing_media" {
 
 Table "vendor_profiles" {
   "userId" TEXT [not null]
-  "kycStatus" KycStatus [not null, default: 'PENDING']
+  "kycStatus" KycStatus [not null, default: 'PENDING', note: 'Controls vendor feature access. Submitted vendors retain dashboard access.']
   "businessName" TEXT
   "slug" TEXT
   "about" TEXT
   "logoUrl" TEXT
   "logoPublicId" TEXT
-  "primaryCityId" TEXT
-  "profileStatus" VendorProfileStatus [not null, default: 'DRAFT']
+  "primaryCityId" TEXT [note: 'Primary operating city for the public profile.']
+  "profileStatus" VendorProfileStatus [not null, default: 'DRAFT', note: 'Controls visibility of the public business profile.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     userId [pk, name: "vendor_profiles_pkey"]
@@ -1096,7 +1096,7 @@ Table "vendor_profiles" {
 }
 
 Table "vendor_sales_meetings" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "vendorUserId" TEXT [not null]
   "requestedStartAt" TIMESTAMP(3) [not null]
   "requestedEndAt" TIMESTAMP(3) [not null]
@@ -1110,7 +1110,7 @@ Table "vendor_sales_meetings" {
   "reviewedByAdminId" TEXT
   "reviewedAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "vendor_sales_meetings_pkey"]
@@ -1121,15 +1121,15 @@ Table "vendor_sales_meetings" {
 }
 
 Table "vendor_subscriptions" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "vendorUserId" TEXT [not null]
   "planId" TEXT [not null]
   "status" VendorSubscriptionStatus [not null, default: 'PENDING_PAYMENT']
   "amount" INTEGER [not null]
   "startedAt" TIMESTAMP(3)
-  "endsAt" TIMESTAMP(3)
+  "endsAt" TIMESTAMP(3) [note: 'An active paid subscription with no end date has no scheduled expiry.']
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "vendor_subscriptions_pkey"]
@@ -1142,7 +1142,7 @@ Table "vendor_wallets" {
   "vendorUserId" TEXT [not null]
   "balance" INTEGER [not null, default: 0]
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     vendorUserId [pk, name: "vendor_wallets_pkey"]
@@ -1150,10 +1150,10 @@ Table "vendor_wallets" {
 }
 
 Table "wallet_transactions" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "vendorUserId" TEXT [not null]
   "amount" INTEGER [not null]
-  "balanceAfter" INTEGER [not null]
+  "balanceAfter" INTEGER [not null, note: 'Wallet balance immediately after this transaction.']
   "type" WalletTransactionType [not null]
   "description" TEXT [not null]
   "referenceType" TEXT
@@ -1168,7 +1168,7 @@ Table "wallet_transactions" {
 }
 
 Table "venue_property_listings" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "vendorUserId" TEXT [not null]
   "title" TEXT [not null]
   "slug" TEXT [not null]
@@ -1193,7 +1193,7 @@ Table "venue_property_listings" {
   "pauseReason" TEXT
   "archivedAt" TIMESTAMP(3)
   "createdAt" TIMESTAMP(3) [not null, default: `CURRENT_TIMESTAMP`]
-  "updatedAt" TIMESTAMP(3) [not null]
+  "updatedAt" TIMESTAMP(3) [not null, note: 'Maintained by Prisma on record updates.']
 
   Indexes {
     id [pk, name: "venue_property_listings_pkey"]
@@ -1205,7 +1205,7 @@ Table "venue_property_listings" {
 }
 
 Table "venue_property_types" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "venuePropertyId" TEXT [not null]
   "serviceSubcategoryId" TEXT [not null]
   "sortOrder" INTEGER [not null, default: 0]
@@ -1218,7 +1218,7 @@ Table "venue_property_types" {
 }
 
 Table "venue_property_media" {
-  "id" TEXT [not null]
+  "id" TEXT [not null, note: 'Prisma generates a CUID when omitted.']
   "venuePropertyId" TEXT [not null]
   "url" TEXT [not null]
   "publicId" TEXT [not null]

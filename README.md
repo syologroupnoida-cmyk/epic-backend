@@ -37,7 +37,7 @@ configured with the RABBITMQ environment variables in .env.example.
 
 ## Database diagram
 
-The [ER diagram source](docs/database/er-diagram.io) contains DBML for the PostgreSQL schema in [prisma/schema](prisma/schema/). This snapshot includes 45 tables, 34 enums and 56 foreign key relationships.
+The [ER diagram source](docs/database/er-diagram.dbml) contains DBML for the PostgreSQL schema in [prisma/schema](prisma/schema/). This snapshot includes 45 tables, 34 enums and 56 foreign key relationships.
 
 1. Open the diagram source as plain text and copy the entire file.
 2. Create a new diagram in [dbdiagram.io](https://dbdiagram.io).

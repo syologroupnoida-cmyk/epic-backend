@@ -101,14 +101,6 @@ const mapPayloadToKyc = (payload, primaryCity) => ({
   instagramUrl: payload.socialLinks.instagram ?? null,
   source: payload.source,
   sourceNote: payload.sourceNote,
-  // This captures what the vendor declared in the form. It never controls the
-  // admin-owned VendorKycDocument.isVerified flag.
-  declaredDocumentStatus: {
-    pan: true,
-    aadhaar: true,
-    gst: Boolean(payload.documents.gst),
-    cin: Boolean(payload.documents.cin),
-  },
 });
 
 export const getMyKycStatus = async (vendorUserId) => {
@@ -157,7 +149,9 @@ const mapDocumentsForSubmission = ({ vendorUserId, documents }) => {
       parsedUrl.hostname === 'res.cloudinary.com' &&
       decodedPath.startsWith(`/${env.CLOUDINARY_CLOUD_NAME}/`) &&
       document.publicId.startsWith(expectedPrefix) &&
-      decodedPath.includes(`/${document.publicId}`);
+      /^[a-zA-Z0-9_-]+$/.test(document.publicId.slice(expectedPrefix.length)) &&
+      (decodedPath.endsWith('/' + document.publicId) ||
+        decodedPath.replace(/\.[a-zA-Z0-9]+$/, '').endsWith('/' + document.publicId));
     if (!validCloudinaryAsset) {
       throw ApiError.badRequest(`${key} document must be uploaded by this vendor using purpose ${config.purpose}.`);
     }
@@ -171,6 +165,12 @@ const mapDocumentsForSubmission = ({ vendorUserId, documents }) => {
       documentPublicId: document.publicId,
     }];
   });
+};
+
+export const saveDocument = async (vendorUserId, key, input) => {
+  const [document] = mapDocumentsForSubmission({ vendorUserId, documents: { [key]: input } });
+  const saved = await kycRepo.saveDocument(vendorUserId, document);
+  return { ...saved, isSaved: true };
 };
 
 export const submitMyKyc = async ({ vendorUserId, payload }) => {
@@ -212,7 +212,7 @@ export const submitMyKyc = async ({ vendorUserId, payload }) => {
   }
 
   const kycFields = mapPayloadToKyc(payload, primaryCity);
-  const documents = mapDocumentsForSubmission({ vendorUserId, documents: payload.documents });
+  const documents = payload.documents && mapDocumentsForSubmission({ vendorUserId, documents: payload.documents });
   const { kyc, profile: updatedProfile } = await kycRepo.upsertKycAndMarkSubmitted({
     vendorUserId,
     kyc: kycFields,

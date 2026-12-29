@@ -23,6 +23,11 @@ export const validateDocumentNumber = (type) => asyncHandler(async (req, res) =>
   });
 });
 
+export const saveDocument = (key) => asyncHandler(async (req, res) => {
+  const data = await kycService.saveDocument(req.user.id, key, req.body);
+  return sendSuccess(res, { statusCode: 200, message: 'KYC document saved.', data });
+});
+
 export const submitMyKyc = asyncHandler(async (req, res) => {
   const data = await kycService.submitMyKyc({
     vendorUserId: req.user.id,

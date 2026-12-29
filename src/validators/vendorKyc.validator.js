@@ -18,7 +18,7 @@ export const documentNumberSchemas = {
   CIN: z.object({ number: z.string().trim().toUpperCase().regex(/^[A-Z][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/, 'Invalid CIN format') }).strict(),
 };
 
-const uploadedDocument = (numberSchema) => z.object({
+export const uploadedDocument = (numberSchema) => z.object({
   number: numberSchema.shape.number,
   url: z.string().trim().url('Document URL must be valid'),
   publicId: z.string().trim().min(1, 'Document publicId is required').max(500),
@@ -60,7 +60,7 @@ export const submitKycSchema = z.object({
     aadhaar: uploadedDocument(documentNumberSchemas.AADHAR),
     gst: uploadedDocument(documentNumberSchemas.GSTIN).optional(),
     cin: uploadedDocument(documentNumberSchemas.CIN).optional(),
-  }).strict(),
+  }).strict().optional(),
   verified: z.object({
     aadhaar: z.boolean(),
     pan: z.boolean(),

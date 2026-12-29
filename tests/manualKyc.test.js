@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   adminVendorKycParamsSchema,
   submitKycSchema,
+  uploadedDocument,
   documentNumberSchemas,
 } from '../src/validators/vendorKyc.validator.js';
 import { buildDocumentValidationResult } from '../src/services/vendorKyc/index.js';
@@ -101,8 +102,15 @@ test('admin KYC detail route requires a vendor user ID', () => {
   assert.equal(adminVendorKycParamsSchema.safeParse({ userId: '   ' }).success, false);
 });
 
-test('final KYC submission requires valid PAN and Aadhaar document data', () => {
-  assert.equal(submitKycSchema.safeParse({ ...form, documents: undefined }).success, false);
+test('individual saves validate the document and reject client review flags', () => {
+  const schema = uploadedDocument(documentNumberSchemas.PAN);
+  assert.equal(schema.parse(form.documents.pan).number, 'ABCDE1234F');
+  assert.equal(schema.safeParse({ ...form.documents.pan, isVerified: true }).success, false);
+  assert.equal(schema.safeParse({ number: 'ABCDE1234F' }).success, false);
+});
+
+test('final submission accepts saved documents or a complete legacy snapshot', () => {
+  assert.equal(submitKycSchema.safeParse({ ...form, documents: undefined }).success, true);
   assert.equal(submitKycSchema.safeParse({
     ...form,
     documents: { ...form.documents, pan: { ...form.documents.pan, number: 'BAD' } },

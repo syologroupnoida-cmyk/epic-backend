@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import prisma from '../src/config/db.js';
 import {
   approveKyc,
+  saveDocument,
   upsertKycAndMarkSubmitted,
 } from '../src/repositories/vendorKyc.repository.js';
 
@@ -38,6 +39,7 @@ test('KYC submission advances only profile verification state', async (t) => {
     addressCountryCode: 'IN',
   };
   const submittedKyc = {
+    declaredDocumentStatus: { pan: true, aadhaar: true, gst: false, cin: false },
     businessName: savedKyc.businessName,
     description: savedKyc.description,
     addressCity: savedKyc.addressCity,
@@ -356,4 +358,39 @@ test('KYC approval resolves a legacy city-name snapshot when no primary city ID 
     take: 2,
   });
   assert.equal(updateProfile.calls[0][0].data.primaryCityId, 'city-delhi');
+});
+
+test('saving a document scopes the upsert to the editable vendor and resets review', async t => {
+  const upsert = asyncSpy(null);
+  const lock = { count: 1 };
+  const updateMany = asyncSpy(lock);
+  mockPrismaTransaction(t, { vendorProfile: { updateMany }, vendorKycDocument: { upsert } });
+  const document = { type: 'PAN', documentNumber: 'ABCDE1234F' };
+  await saveDocument('v1', document);
+  assert.deepEqual(updateMany.calls[0][0].where, { userId: 'v1', kycStatus: { in: ['PENDING', 'REJECTED'] } });
+  assert.deepEqual(upsert.calls[0][0].where.vendorUserId_type, { vendorUserId: 'v1', type: 'PAN' });
+  assert.equal(upsert.calls[0][0].update.isVerified, false);
+  lock.count = 0;
+  await assert.rejects(saveDocument('v1', document), /unavailable for editing/);
+  assert.equal(upsert.calls.length, 1);
+});
+
+test('submit reads saved documents and requires both PAN and Aadhaar', async t => {
+  const doc = { documentNumber: 'number', documentUrl: 'url', documentPublicId: 'id' };
+  const rows = [{ ...doc, type: 'PAN' }];
+  const upsert = asyncSpy({});
+  mockPrismaTransaction(t, {
+    vendorProfile: { updateMany: asyncSpy({ count: 1 }), update: asyncSpy({}) },
+    vendorKycDocument: { findMany: asyncSpy(rows) },
+    vendorKyc: { upsert },
+    user: { update: asyncSpy(null) },
+    refreshToken: { updateMany: asyncSpy(null) },
+  });
+  const submit = () => upsertKycAndMarkSubmitted({ vendorUserId: 'v1', kyc: {} });
+  await assert.rejects(submit(), /PAN and Aadhaar/);
+  assert.equal(upsert.calls.length, 0);
+  rows.push({ ...doc, type: 'AADHAR' }, { ...doc, type: 'GSTIN' });
+  await submit();
+  assert.deepEqual(upsert.calls[0][0].create.declaredDocumentStatus,
+    { pan: true, aadhaar: true, gst: true, cin: false });
 });

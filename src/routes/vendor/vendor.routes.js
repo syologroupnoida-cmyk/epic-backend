@@ -17,6 +17,7 @@ import {
 } from '../../validators/vendorProfile.validator.js';
 import {
   submitKycSchema,
+  uploadedDocument,
   documentNumberSchemas,
 } from '../../validators/vendorKyc.validator.js';
 import {
@@ -63,6 +64,12 @@ for (const [slug, type] of [['pan', 'PAN'], ['aadhaar', 'AADHAR'], ['gstin', 'GS
     `/kyc/validate/${slug}`,
     validateRequest(documentNumberSchemas[type]),
     kycController.validateDocumentNumber(type),
+  );
+  const key = slug === 'gstin' ? 'gst' : slug;
+  router.post(
+    '/kyc/verify/' + key,
+    validateRequest(uploadedDocument(documentNumberSchemas[type])),
+    kycController.saveDocument(key),
   );
 }
 router.post('/kyc', validateRequest(submitKycSchema), kycController.submitMyKyc);

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { uploadBuffer } from '../../utils/cloudinary.js';
 import { ApiError } from '../../utils/ApiError.js';
 
@@ -16,7 +17,7 @@ const sanitizeName = (name) =>
  *     Use this for ad-hoc uploads where each upload should be preserved.
  *
  * Returns the public URL and metadata. KYC document references are persisted
- * only when the vendor submits the complete KYC form.
+ * when the vendor saves a document or submits a legacy form. KYC uploads always use fresh IDs.
  */
 export const uploadImage = async ({ buffer, mimetype, originalname, purpose, userId, name }) => {
   if (!buffer || buffer.length === 0) {
@@ -24,7 +25,8 @@ export const uploadImage = async ({ buffer, mimetype, originalname, purpose, use
   }
 
   const isPdf = mimetype === 'application/pdf';
-  const hasCustomName = Boolean(name);
+  const isKyc = purpose.startsWith('kyc-');
+  const hasCustomName = !isKyc && Boolean(name);
   const publicId = hasCustomName
     ? sanitizeName(name)
     : `${Date.now()}-${sanitizeName(originalname)}`;
@@ -33,7 +35,7 @@ export const uploadImage = async ({ buffer, mimetype, originalname, purpose, use
     const result = await uploadBuffer({
       buffer,
       folder: `epic-wedplanner/${purpose}/${userId}`,
-      publicId,
+      publicId: isKyc ? randomUUID() : publicId,
       resourceType: isPdf ? 'raw' : 'image',
       overwrite: hasCustomName, // named slots overwrite; ad-hoc uploads don't
     });

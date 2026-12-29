@@ -46,6 +46,37 @@ const DOC_SELECT = {
 
 const MANAGED_KYC_DOCUMENT_TYPES = ['PAN', 'AADHAR', 'GSTIN', 'CIN'];
 
+const upsertDocument = (tx, vendorUserId, document) => {
+  return tx.vendorKycDocument.upsert({
+    where: { vendorUserId_type: { vendorUserId, type: document.type } },
+    select: DOC_SELECT,
+    create: { vendorUserId, ...document },
+    update: {
+      documentNumber: document.documentNumber,
+      documentUrl: document.documentUrl,
+      documentPublicId: document.documentPublicId,
+      isVerified: false,
+      verifiedAt: null,
+      verifiedByAdminId: null,
+      notes: null,
+      thirdPartyVerified: false,
+      thirdPartyProvider: null,
+      thirdPartyVerifiedAt: null,
+      thirdPartyResponse: null,
+    },
+  });
+};
+
+export const saveDocument = (vendorUserId, document) => prisma.$transaction(async (tx) => {
+  // Serialize edits and final submission on the same vendor profile.
+  const { count } = await tx.vendorProfile.updateMany({
+    where: { userId: vendorUserId, kycStatus: { in: ['PENDING', 'REJECTED'] } },
+    data: { updatedAt: new Date() },
+  });
+  if (!count) throw ApiError.forbidden('KYC is unavailable for editing.');
+  return upsertDocument(tx, vendorUserId, document);
+});
+
 const claimKycStatus = async ({ tx, vendorUserId, expectedStatus, nextStatus }) => {
   const expectedStatuses = Array.isArray(expectedStatus) ? expectedStatus : [expectedStatus];
   const { count } = await tx.vendorProfile.updateMany({
@@ -126,43 +157,44 @@ export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc, documents }
       nextStatus: 'SUBMITTED',
     });
 
-    const submittedDocumentTypes = new Set(documents.map(({ type }) => type));
-    const removedDocumentTypes = MANAGED_KYC_DOCUMENT_TYPES.filter(
-      (type) => !submittedDocumentTypes.has(type),
-    );
-    if (removedDocumentTypes.length) {
-      await tx.vendorKycDocument.deleteMany({
-        where: {
-          vendorUserId,
-          type: { in: removedDocumentTypes },
-        },
-      });
+    // Older clients send a complete replacement snapshot.
+    if (documents) {
+      const submittedDocumentTypes = new Set(documents.map(({ type }) => type));
+      const removedDocumentTypes = MANAGED_KYC_DOCUMENT_TYPES.filter(
+        (type) => !submittedDocumentTypes.has(type),
+      );
+      if (removedDocumentTypes.length) {
+        await tx.vendorKycDocument.deleteMany({
+          where: {
+            vendorUserId,
+            type: { in: removedDocumentTypes },
+          },
+        });
+      }
+      for (const document of documents) {
+        await upsertDocument(tx, vendorUserId, document);
+      }
     }
 
-    for (const document of documents) {
-      await tx.vendorKycDocument.upsert({
-        where: { vendorUserId_type: { vendorUserId, type: document.type } },
-        create: { vendorUserId, ...document },
-        update: {
-          documentNumber: document.documentNumber,
-          documentUrl: document.documentUrl,
-          documentPublicId: document.documentPublicId,
-          isVerified: false,
-          verifiedAt: null,
-          verifiedByAdminId: null,
-          notes: null,
-          thirdPartyVerified: false,
-          thirdPartyProvider: null,
-          thirdPartyVerifiedAt: null,
-          thirdPartyResponse: null,
-        },
-      });
+    // Read after claiming the profile row so a concurrent save cannot race submission.
+    const rows = await tx.vendorKycDocument.findMany({
+      where: { vendorUserId, type: { in: MANAGED_KYC_DOCUMENT_TYPES } },
+      select: DOC_SELECT,
+    });
+    const types = new Set(rows.map(({ type }) => type));
+    if (!types.has('PAN') || !types.has('AADHAR') ||
+        rows.some(doc => !doc.documentNumber || !doc.documentUrl || !doc.documentPublicId)) {
+      throw ApiError.badRequest('Save complete PAN and Aadhaar documents and fix any incomplete documents before submission.');
     }
+    const declaredDocumentStatus = {
+      pan: true, aadhaar: true, gst: types.has('GSTIN'), cin: types.has('CIN'),
+    };
     const created = await tx.vendorKyc.upsert({
       where: { vendorUserId },
-      create: { vendorUserId, ...kyc },
+      create: { vendorUserId, ...kyc, declaredDocumentStatus },
       update: {
         ...kyc,
+        declaredDocumentStatus,
         submittedAt: new Date(),
         reviewedAt: null,
         reviewedByAdminId: null,

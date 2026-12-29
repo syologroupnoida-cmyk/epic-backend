@@ -16,9 +16,7 @@ The public marketplace currently exposes paginated, filterable vendor-profile an
 The migrations create users, customer profiles, vendor profiles, KYC submissions and documents, cities, normalized vendor capabilities, service categories and subcategories, refresh tokens, and email OTPs. `prisma:seed` creates the initial super admin. Public registration allows `CLIENT` and `VENDOR` only; the super admin creates admins. All vendors use the single `VENDOR` role. What a vendor offers is represented by approved capabilities and, later, marketplace listings rather than by an account type.
 
 Approved vendor sales meetings can create a Google Meet link automatically from
-one dedicated company Google Calendar account. See
-[Google Calendar sales-meeting setup](docs/google-calendar-sales-meetings.md)
-before enabling it in an environment.
+one dedicated company Google Calendar account.
 
 ### Applying the marketplace migrations
 
@@ -37,6 +35,16 @@ retries SMTP failures through its retry queue, and moves exhausted jobs to its
 failed queue. Queue name, prefetch, retry delay, and maximum retries can be
 configured with the RABBITMQ environment variables in .env.example.
 
+## Database diagram
+
+The [ER diagram source](docs/database/er-diagram.io) contains DBML for the PostgreSQL schema in [prisma/schema](prisma/schema/). This snapshot includes 45 tables, 34 enums and 56 foreign key relationships.
+
+1. Open the diagram source as plain text and copy the entire file.
+2. Create a new diagram in [dbdiagram.io](https://dbdiagram.io).
+3. Paste the DBML into the editor to view the tables and relationships.
+
+The diagram is a static snapshot. Refresh it when you change the Prisma schema.
+
 ## KYC and business-profile ownership
 
 `VendorKyc` and `VendorProfile` have different responsibilities even when a few approved values initially look the same:
@@ -52,7 +60,7 @@ KYC submission does **not** copy public business fields into `VendorProfile`. It
 ## Vendor lifecycle
 
 1. Vendor registration creates a `User` and an empty `VendorProfile` with `kycStatus=PENDING` and `profileStatus=DRAFT`.
-2. The vendor frontend loads active cities from `GET /api/v1/cities`, the vendor selects one primary operating city, and the final `POST /api/v1/vendor/kyc` body includes its required `primaryCityId`. The form also captures a separate legal business address with required `city` and `countryCode`; the current India-only API requires and normalizes the country code to `IN`. In one transaction, the backend stores the operating-city ID and readable name, the legal address snapshot, and the document rows in `VendorKyc`; it then changes only the profile's KYC status to `SUBMITTED`, deactivates the user, and revokes refresh tokens while the application is under review.
+2. The vendor frontend loads active cities from `GET /api/v1/cities`, the vendor selects one primary operating city, and the final `POST /api/v1/vendor/kyc` body includes its required `primaryCityId`. The form also captures a separate legal business address with required `city` and `countryCode`; the current India-only API requires and normalizes the country code to `IN`. On submission, the backend checks saved `VendorKycDocument` rows and stores the business and address snapshot in `VendorKyc`. The same transaction sets `VendorProfile.kycStatus` to `SUBMITTED`, deactivates the account and revokes refresh tokens during review.
 3. An admin approves the submitted KYC. Approval verifies the documents and that the selected city is still active, assigns the stored `primaryCityId` to the draft `VendorProfile`, reactivates the user, and converts the approved selected subcategories into `VendorCapability` rows. Legacy KYC rows without a city ID may use name-based fallback matching during approval.
 4. The approved vendor reviews and edits the draft with `PATCH /api/v1/vendor/profile`. The vendor can view services with `GET /api/v1/vendor/capabilities` and directly replace selected active categories/subcategories with `PUT /api/v1/vendor/capabilities`; this changes only that vendor's selections, never the admin-owned catalog.
 5. To publish, the vendor sets `profileStatus` to `ACTIVE`. `businessName`, `about`, a generated slug, and an active `primaryCityId` must be present.
@@ -79,6 +87,7 @@ All routes use `/api/v1`:
 | `GET /service-categories/:id` | Active public category details with active subcategories |
 | `GET /service-subcategories?serviceCategoryId=:id` | Active public subcategories filtered by category |
 | `GET /cities`, `GET /cities/:id` | Public active-city discovery |
+| `POST /vendor/kyc/verify/:document` | Save or replace one document (`pan`, `aadhaar`, `gst` or `cin`) for manual review |
 | `GET/POST /vendor/kyc` | Vendor KYC status and final company form submission |
 | `GET /vendor/profile` | Vendor's own draft or active business profile; available at every KYC stage |
 | `PATCH /vendor/profile` | Approved vendor updates or publishes the business profile |
@@ -108,7 +117,10 @@ Admins update one category at a time through `PATCH /api/v1/admin/service-catego
 
 ## Manual KYC review
 
-Upload PAN, Aadhaar, GSTIN, and CIN files with the matching `kyc-pan`, `kyc-aadhaar`, `kyc-gst`, and `kyc-cin` purposes. Uploading returns `url` and `publicId` without writing a KYC document row. Before rendering the KYC form, load `GET /api/v1/cities` and present the returned active cities as a dropdown. The final `POST /api/v1/vendor/kyc` body must send the selected city's ID as `primaryCityId` together with each document's number, URL, and public ID; the backend validates and saves the form and document rows in one transaction. PAN and Aadhaar are required, while GSTIN and CIN are optional.
+1. Upload each file to POST /api/v1/uploads/image with purpose kyc-pan, kyc-aadhaar, kyc-gst or kyc-cin. KYC uploads receive unique IDs even with a custom name.
+2. On **Save Document**, POST JSON with **number**, **url** and **publicId** to /api/v1/vendor/kyc/verify/pan, /api/v1/vendor/kyc/verify/aadhaar, /api/v1/vendor/kyc/verify/gst or /api/v1/vendor/kyc/verify/cin. Show **Saved** after success. Admin review grants verification. Saving again replaces that document while PENDING or REJECTED.
+3. Resume from GET /api/v1/vendor/kyc using data.documents. Aadhaar numbers are masked.
+4. POST /api/v1/vendor/kyc with the business form including primaryCityId from GET /api/v1/cities. Omit documents and verified to use saved records. PAN and Aadhaar are required. GSTIN and CIN are optional.
 
 The operating city and legal business-address city are separate fields:
 
@@ -128,10 +140,10 @@ The operating city and legal business-address city are separate fields:
 
 The backend verifies that `primaryCityId` belongs to an active catalogue `City`. `VendorKyc.primaryCityId` preserves the selected relation, while `VendorKyc.primaryOperatingCity` stores the selected city's name as a readable submission snapshot. The client must not send `primaryOperatingCity` for a new KYC submission. `businessAddress.city` is the submitted legal/office-address city and does not need to match the selected operating city. `businessAddress.countryCode` is required; this India-only version accepts `IN` case-insensitively and stores the normalized value `IN`.
 
-On a corrected resubmission, that final request replaces the managed PAN/Aadhaar/GSTIN/CIN document set; omitted optional GSTIN/CIN rows are removed so an admin never reviews stale documents from the previous submission.
-Document numbers can be checked before submission through `POST /api/v1/vendor/kyc/validate/pan`, `/aadhaar`, `/gstin`, or `/cin`. These endpoints validate and normalize only; they never write to the database. Final KYC submission revalidates the numbers and remains the only document persistence operation.
+For legacy clients sending a complete documents object, the final request replaces the managed PAN/Aadhaar/GSTIN/CIN document set; omitted optional GSTIN/CIN rows are removed so an admin never reviews stale documents from the previous submission.
+Document numbers can be checked before submission through `POST /api/v1/vendor/kyc/validate/pan`, `/aadhaar`, `/gstin`, or `/cin`. These endpoints validate and normalize only; they never write to the database.
 
-Registration captures the account holder's name, mobile number, email address, and password. The final `POST /api/v1/vendor/kyc` form separately captures the company and KYC contact details. The document routes are unchanged.
+Registration captures the account holder's name, mobile number, email address, and password. The final `POST /api/v1/vendor/kyc` form separately captures the company and KYC contact details.
 The current public form accepts `servicecategoriesIds` and `servicesSubCategoryIds` arrays (the canonical `serviceCategoryIds` and `serviceSubcategoryIds` names remain supported). It also captures the required `primaryCityId`, company/contact details, legal business address (including required `city` and India-only `countryCode`), description, social links, referral sources, source notes, and the vendor's document checklist. Every submitted catalog ID must exist, every selected subcategory must belong to one of the selected categories, and `primaryCityId` must identify an active city. Document checklist values are declarations only; only an admin can set the actual document verification status. Public logos are uploaded after approval and saved on `VendorProfile`.
 
 An admin lists submissions with `GET /api/v1/admin/vendor-kyc`, reviews the documents, and calls `POST /api/v1/admin/vendor-kyc/:userId/approve` or `/reject`. Approval activates the vendor account, creates the approved capability projection, and initializes a draft public business profile. It does not publish the profile automatically. Rejection records a reason and lets the vendor resubmit.
@@ -142,4 +154,6 @@ The API and Prisma client use one `VENDOR` role and no vendor-type choice. The c
 
 ## Postman
 
-Import `docs/epic-wedplanner.postman_collection.json` and `docs/epic-wedplanner.postman_environment.json`, then select **Epic Wedplanner Local**. Set the account passwords, OTPs, and Google ID token as needed. Login, refresh, upload, and reset responses save their returned values to the selected environment. The environment export contains no real credentials.
+Import the [Postman collection](docs/postman/epic-wedplanner.postman_collection.json) and [environment](docs/postman/epic-wedplanner.postman_environment.json), then select **Epic Wedplanner Local**. Set the account passwords, OTPs, and Google ID token as needed. Login, refresh, upload, and reset responses save their returned values to the selected environment. The environment export contains no real credentials.
+
+For KYC, log in as a vendor and set the document number variables. Run each **Cloudinary upload** request with a local file, then run the matching **Save** request under **Vendor KYC**. The upload scripts populate the URL and public ID automatically. Check **Get my KYC** before running **Submit KYC**.

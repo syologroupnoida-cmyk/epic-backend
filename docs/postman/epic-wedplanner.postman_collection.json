@@ -810,15 +810,10 @@
                   "key": "purpose",
                   "type": "text",
                   "value": "kyc-pan"
-                },
-                {
-                  "key": "name",
-                  "type": "text",
-                  "value": "pan-card"
                 }
               ]
             },
-            "description": "Uploads the PAN image to Cloudinary and returns url/publicId. It does not write a KYC document row; the final Submit KYC request saves it.",
+            "description": "Select a file. The response sets panUploadUrl and panPublicId. Next run Save PAN document.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -870,15 +865,10 @@
                   "key": "purpose",
                   "type": "text",
                   "value": "kyc-aadhaar"
-                },
-                {
-                  "key": "name",
-                  "type": "text",
-                  "value": "aadhaar-card"
                 }
               ]
             },
-            "description": "Uploads the Aadhaar image to Cloudinary and returns url/publicId. It does not write a KYC document row; the final Submit KYC request saves it.",
+            "description": "Select a file. The response sets aadhaarUploadUrl and aadhaarPublicId. Next run Save Aadhaar document.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -913,6 +903,116 @@
           ]
         },
         {
+          "name": "Upload GSTIN certificate",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/uploads/image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "purpose",
+                  "type": "text",
+                  "value": "kyc-gst"
+                }
+              ]
+            },
+            "description": "Select a file. The response sets gstinUploadUrl and gstinPublicId. Next run Save GSTIN document.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const save = (key, value) => {",
+                  "    if (!value) return;",
+                  "    if (pm.environment.name) pm.environment.set(key, value);",
+                  "    else pm.collectionVariables.set(key, value);",
+                  "  };",
+                  "  save('gstinUploadUrl', body.data?.url);",
+                  "  save('gstinPublicId', body.data?.publicId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload CIN certificate",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/uploads/image",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "purpose",
+                  "type": "text",
+                  "value": "kyc-cin"
+                }
+              ]
+            },
+            "description": "Select a file. The response sets cinUploadUrl and cinPublicId. Next run Save CIN document.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const save = (key, value) => {",
+                  "    if (!value) return;",
+                  "    if (pm.environment.name) pm.environment.set(key, value);",
+                  "    else pm.collectionVariables.set(key, value);",
+                  "  };",
+                  "  save('cinUploadUrl', body.data?.url);",
+                  "  save('cinPublicId', body.data?.publicId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Upload listing media",
           "request": {
             "method": "POST",
@@ -921,25 +1021,47 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                { "key": "file", "type": "file", "src": [] },
-                { "key": "purpose", "type": "text", "value": "listing-media" }
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "purpose",
+                  "type": "text",
+                  "value": "listing-media"
+                }
               ]
             },
             "description": "Upload as the approved vendor before creating/updating a service listing. Its test script saves data.url and data.publicId as listingMediaUrl/listingMediaPublicId; only uploads owned by this vendor with purpose listing-media are accepted.",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{vendorAccessToken}}", "type": "string" }] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "if (pm.response.code >= 200 && pm.response.code < 300) {",
-              "  const body = pm.response.json();",
-              "  const save = (key, value) => pm.environment.name ? pm.environment.set(key, value) : pm.collectionVariables.set(key, value);",
-              "  if (body.data?.url) save('listingMediaUrl', body.data.url);",
-              "  if (body.data?.publicId) save('listingMediaPublicId', body.data.publicId);",
-              "}"
-            ] }
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const body = pm.response.json();",
+                  "  const save = (key, value) => pm.environment.name ? pm.environment.set(key, value) : pm.collectionVariables.set(key, value);",
+                  "  if (body.data?.url) save('listingMediaUrl', body.data.url);",
+                  "  if (body.data?.publicId) save('listingMediaPublicId', body.data.publicId);",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -989,15 +1111,33 @@
           "name": "Validate PAN number (no save)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/vendor/kyc/validate/pan",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"number\": \"{{panNumber}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Validates and normalizes PAN format only. Nothing is saved to the database.",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{vendorAccessToken}}", "type": "string" }] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -1005,15 +1145,33 @@
           "name": "Validate Aadhaar number (no save)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/vendor/kyc/validate/aadhaar",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"number\": \"{{aadhaarNumber}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Validates Aadhaar format and returns only its masked normalized value. Nothing is saved to the database.",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{vendorAccessToken}}", "type": "string" }] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -1021,15 +1179,33 @@
           "name": "Validate GSTIN number (no save)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/vendor/kyc/validate/gstin",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"number\": \"{{gstinNumber}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Validates and normalizes GSTIN format only. Nothing is saved to the database.",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{vendorAccessToken}}", "type": "string" }] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
         },
@@ -1037,17 +1213,235 @@
           "name": "Validate CIN number (no save)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/vendor/kyc/validate/cin",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"number\": \"{{cinNumber}}\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "description": "Validates and normalizes CIN format only. Nothing is saved to the database.",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{vendorAccessToken}}", "type": "string" }] }
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": []
+        },
+        {
+          "name": "Save PAN document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/vendor/kyc/verify/pan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{panNumber}}\",\n  \"url\": \"{{panUploadUrl}}\",\n  \"publicId\": \"{{panPublicId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run Upload PAN card image first. Set panNumber. Saves or replaces this document for the logged-in vendor. Admin verification remains pending.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Document saved for manual review', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.isSaved).to.equal(true);",
+                  "  pm.expect(data.isVerified).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save Aadhaar document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/vendor/kyc/verify/aadhaar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{aadhaarNumber}}\",\n  \"url\": \"{{aadhaarUploadUrl}}\",\n  \"publicId\": \"{{aadhaarPublicId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run Upload Aadhaar card image first. Set aadhaarNumber. Saves or replaces this document for the logged-in vendor. Admin verification remains pending.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Document saved for manual review', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.isSaved).to.equal(true);",
+                  "  pm.expect(data.isVerified).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save GSTIN document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/vendor/kyc/verify/gst",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{gstinNumber}}\",\n  \"url\": \"{{gstinUploadUrl}}\",\n  \"publicId\": \"{{gstinPublicId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run Upload GSTIN certificate first. Set gstinNumber. Saves or replaces this document for the logged-in vendor. Admin verification remains pending.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Document saved for manual review', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.isSaved).to.equal(true);",
+                  "  pm.expect(data.isVerified).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Save CIN document",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/vendor/kyc/verify/cin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"number\": \"{{cinNumber}}\",\n  \"url\": \"{{cinUploadUrl}}\",\n  \"publicId\": \"{{cinPublicId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Run Upload CIN certificate first. Set cinNumber. Saves or replaces this document for the logged-in vendor. Admin verification remains pending.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Document saved for manual review', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json().data;",
+                  "  pm.expect(data.isSaved).to.equal(true);",
+                  "  pm.expect(data.isVerified).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Submit KYC",
@@ -1062,14 +1456,14 @@
             "url": "{{baseUrl}}/api/v1/vendor/kyc",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"servicecategoriesIds\": [\n    \"{{serviceCategoryId}}\"\n  ],\n  \"servicesSubCategoryIds\": [\n    \"{{serviceSubcategoryId}}\"\n  ],\n  \"primaryCityId\": \"{{cityId}}\",\n  \"companyName\": \"Transport\",\n  \"contactPerson\": \"Person\",\n  \"businessAddress\": {\n    \"street\": \"123 Main Street\",\n    \"locality\": \"Andheri West\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"pincode\": \"400053\",\n    \"countryCode\": \"IN\"\n  },\n  \"description\": \"test vendor\",\n  \"socialLinks\": {\n    \"facebook\": \"#\",\n    \"instagram\": \"E\"\n  },\n  \"documents\": {\n    \"pan\": {\n      \"number\": \"{{panNumber}}\",\n      \"url\": \"{{panUploadUrl}}\",\n      \"publicId\": \"{{panPublicId}}\"\n    },\n    \"aadhaar\": {\n      \"number\": \"{{aadhaarNumber}}\",\n      \"url\": \"{{aadhaarUploadUrl}}\",\n      \"publicId\": \"{{aadhaarPublicId}}\"\n    }\n  },\n  \"source\": [\n    \"Epic Wedz Team\"\n  ],\n  \"sourceNote\": \"\"\n}",
+              "raw": "{\n  \"servicecategoriesIds\": [\n    \"{{serviceCategoryId}}\"\n  ],\n  \"servicesSubCategoryIds\": [\n    \"{{serviceSubcategoryId}}\"\n  ],\n  \"primaryCityId\": \"{{cityId}}\",\n  \"companyName\": \"Transport\",\n  \"contactPerson\": \"Person\",\n  \"businessAddress\": {\n    \"street\": \"123 Main Street\",\n    \"locality\": \"Andheri West\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"pincode\": \"400053\",\n    \"countryCode\": \"IN\"\n  },\n  \"description\": \"test vendor\",\n  \"socialLinks\": {\n    \"facebook\": \"#\",\n    \"instagram\": \"E\"\n  },\n  \"source\": [\n    \"Epic Wedz Team\"\n  ],\n  \"sourceNote\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Before submitting KYC, an admin must create supported cities and the vendor frontend must load them with GET /api/v1/cities. Submit the vendor's selected active operating city as the required primaryCityId. The legal businessAddress separately requires city and countryCode; the current India-only API accepts and normalizes countryCode as IN. The business-address city may differ from the primary operating city. The request validates and saves the complete KYC form and all document rows in one transaction. PAN and Aadhaar are required. GST and CIN may be added under documents with number, url, and publicId. Each asset must come from this vendor's matching Cloudinary KYC upload folder.",
+            "description": "Save PAN and Aadhaar first. GSTIN and CIN are optional. Use Get my KYC to check saved documents. Select an active city from GET /api/v1/cities for primaryCityId. This submits the business form with saved documents for manual review.",
             "auth": {
               "type": "bearer",
               "bearer": [
@@ -3625,6 +4019,10 @@
     { "key": "ecommerceImageId", "value": "", "type": "string" },
     { "key": "ecommerceCartItemId", "value": "", "type": "string" },
     { "key": "ecommercePaymentId", "value": "", "type": "string" },
-    { "key": "razorpayOrderId", "value": "", "type": "string" }
+    { "key": "razorpayOrderId", "value": "", "type": "string" },
+    {"key":"gstinUploadUrl","value":"","type":"string"},
+    {"key":"gstinPublicId","value":"","type":"string"},
+    {"key":"cinUploadUrl","value":"","type":"string"},
+    {"key":"cinPublicId","value":"","type":"string"}
   ]
 }

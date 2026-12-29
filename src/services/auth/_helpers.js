@@ -33,31 +33,10 @@ export const buildOtpMetadata = ({ createdAt = new Date() } = {}) => {
   };
 };
 
-/**
- * Maps a vendor's `kycStatus` to a frontend-friendly `nextStep` hint so the
- * UI can route the user to the right screen after login without duplicating
- * the mapping logic in every client.
- *
- *   NOT_SUBMITTED / IN_PROGRESS → COMPLETE_KYC   (start or resume KYC wizard)
- *   REJECTED                    → RESUBMIT_KYC   (fix + resubmit)
- *   SUBMITTED                   → AWAITING_APPROVAL  (rarely seen — login is
- *                                                    blocked in this state)
- *   APPROVED                    → DASHBOARD      (full access)
- */
-export const deriveVendorNextStep = (kycStatus) => {
-  switch (kycStatus) {
-    case 'APPROVED':
-      return 'DASHBOARD';
-    case 'REJECTED':
-      return 'RESUBMIT_KYC';
-    case 'SUBMITTED':
-      return 'AWAITING_APPROVAL';
-    case 'IN_PROGRESS':
-    case 'NOT_SUBMITTED':
-    default:
-      return 'COMPLETE_KYC';
-  }
-};
+export const vendorLoginProfile = (profile) => ({
+  kycStatus: profile?.kycStatus ?? 'PENDING',
+  nextStep: 'DASHBOARD',
+});
 
 /**
  * Strip server-side fields (password, googleId, etc.) before sending the user
@@ -84,11 +63,7 @@ export const sanitizeUser = (user, { vendorProfile } = {}) => {
   };
 
   if (user.role === 'VENDOR') {
-    const kycStatus = vendorProfile?.kycStatus ?? 'NOT_SUBMITTED';
-    base.vendorProfile = {
-      kycStatus,
-      nextStep: deriveVendorNextStep(kycStatus),
-    };
+    base.vendorProfile = vendorLoginProfile(vendorProfile);
   }
 
   return base;

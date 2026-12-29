@@ -7,26 +7,8 @@ import { signPasswordResetToken, verifyPasswordResetToken } from '../../utils/jw
 import * as userRepo from '../../repositories/user.repository.js';
 import * as refreshRepo from '../../repositories/refreshToken.repository.js';
 import * as otpRepo from '../../repositories/emailOtp.repository.js';
-import * as kycRepo from '../../repositories/vendorKyc.repository.js';
 import { sendPasswordChangedNotice } from '../mail/index.js';
 import { issueAndSendPasswordResetOtp, buildOtpMetadata } from './_helpers.js';
-
-/**
- * isActive=false has two distinct meanings:
- *   1. Vendor just submitted KYC and is waiting for admin review.
- *      → harmless to let them reset their password; admin still gates login.
- *   2. Account permanently disabled / banned by admin.
- *      → block everything.
- *
- * This helper returns `true` only for case (1). Used to selectively allow
- * password reset for vendors-under-review while keeping deactivated accounts
- * fully locked.
- */
-const isVendorAwaitingReview = async (user) => {
-  if (!user || user.role !== 'VENDOR') return false;
-  const profile = await kycRepo.findVendorProfile(user.id);
-  return profile?.kycStatus === 'SUBMITTED';
-};
 
 export const requestPasswordReset = async ({ email }) => {
   const user = await userRepo.findUserByEmail(email);
@@ -38,17 +20,8 @@ export const requestPasswordReset = async ({ email }) => {
   const messageText =
     'If an account exists for that email, a password reset code has been sent.';
 
-  if (!user || !user.password) {
+  if (!user || !user.password || !user.isActive) {
     return { message: messageText, otp: buildOtpMetadata() };
-  }
-
-  // isActive=false: allow ONLY if the vendor is in admin-review limbo.
-  // Permanently deactivated accounts still get the silent generic response.
-  if (!user.isActive) {
-    const underReview = await isVendorAwaitingReview(user);
-    if (!underReview) {
-      return { message: messageText, otp: buildOtpMetadata() };
-    }
   }
 
   const cooldownMs = env.OTP_RESEND_COOLDOWN_SECONDS * 1000;
@@ -89,9 +62,7 @@ export const verifyPasswordResetOtp = async ({ email, otp }) => {
   if (!user) {
     throw ApiError.unauthorized('Invalid email or reset code.');
   }
-  // Allow vendors awaiting admin review to verify the OTP. Truly deactivated
-  // accounts still get blocked.
-  if (!user.isActive && !(await isVendorAwaitingReview(user))) {
+  if (!user.isActive) {
     throw ApiError.forbidden('This account has been deactivated.');
   }
 
@@ -155,9 +126,7 @@ export const resetPassword = async ({ resetToken, newPassword }) => {
   if (!user) {
     throw ApiError.unauthorized('Invalid reset session.');
   }
-  // Vendors awaiting admin review may also set a new password — they still
-  // can't log in until admin approves.
-  if (!user.isActive && !(await isVendorAwaitingReview(user))) {
+  if (!user.isActive) {
     throw ApiError.forbidden('This account has been deactivated.');
   }
 

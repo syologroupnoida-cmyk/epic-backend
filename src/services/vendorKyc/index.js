@@ -47,9 +47,9 @@ const buildApprovalSummary = (kycStatus) => {
       return {
         status: 'PENDING_ADMIN_REVIEW',
         adminApproved: false,
-        canLogin: false,
+        canLogin: true,
         message:
-          'Your application is under review. We will email you once an admin approves your account.',
+          'Your application is under review. You can track the review on your dashboard.',
       };
     case 'APPROVED':
       return {
@@ -311,7 +311,7 @@ export const approveVendorKyc = async ({ vendorUserId, adminId }) => {
     kyc,
     businessProfile: updatedProfile,
     capabilities,
-    approval: buildApprovalSummary(updatedProfile.kycStatus),
+    approval: { ...buildApprovalSummary(updatedProfile.kycStatus), canLogin: user.isActive },
   };
 };
 
@@ -375,6 +375,6 @@ export const rejectVendorKyc = async ({ vendorUserId, adminId, reason }) => {
   return {
     kycStatus: updatedProfile.kycStatus,
     kyc,
-    approval: buildApprovalSummary(updatedProfile.kycStatus),
+    approval: { ...buildApprovalSummary(updatedProfile.kycStatus), canLogin: user.isActive },
   };
 };

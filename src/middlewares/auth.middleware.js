@@ -1,3 +1,4 @@
+import { findUserById } from '../repositories/user.repository.js';
 import jwt from 'jsonwebtoken';
 import { verifyAccessToken } from '../utils/jwt.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -19,6 +20,12 @@ export const authenticateUser = asyncHandler(async (req, _res, next) => {
 
   try {
     const payload = verifyAccessToken(token);
+    if (payload.role === 'VENDOR') {
+      const account = await findUserById(payload.sub);
+      if (!account?.isActive || account.role !== 'VENDOR') {
+        throw ApiError.forbidden('Vendor account is unavailable.', { code: 'ACCOUNT_DEACTIVATED' });
+      }
+    }
     req.user = {
       id: payload.sub,
       email: payload.email,

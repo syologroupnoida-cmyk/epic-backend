@@ -143,10 +143,7 @@ export const findVendorKycStatus = async (userId) => {
  * Transactionally:
  *   1. Atomically claims the SUBMITTED state.
  *   2. Replaces managed document rows and upserts the VendorKyc main row.
- *   3. Deactivates the User (isActive=false) — vendor can't log in again
- *      until admin approves. Existing access tokens still work until expiry
- *      (~15 min) so the vendor can see the "thank you" screen.
- *   4. Revokes all refresh tokens so the session can't be extended.
+ *   Account access and refresh tokens are independent of review.
  */
 export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc, documents }) => {
   return prisma.$transaction(async (tx) => {
@@ -215,20 +212,6 @@ export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc, documents }
       },
     });
 
-    // Deactivate the account so the vendor can't log in again until admin
-    // makes a decision. They'll see a clear "under review" message on login.
-    await tx.user.update({
-      where: { id: vendorUserId },
-      data: { isActive: false },
-    });
-
-    // Revoke all refresh tokens so they can't extend the current session
-    // beyond the access token's natural expiry.
-    await tx.refreshToken.updateMany({
-      where: { userId: vendorUserId, isRevoked: false },
-      data: { isRevoked: true },
-    });
-
     const savedDocuments = await tx.vendorKycDocument.findMany({
       where: { vendorUserId },
       select: DOC_SELECT,
@@ -237,8 +220,6 @@ export const upsertKycAndMarkSubmitted = async ({ vendorUserId, kyc, documents }
   });
 };
 
-// Admin approves the KYC — also re-activates the User so the vendor can
-// log back in. From here on they have full marketplace access.
 export const approveKyc = async ({
   vendorUserId,
   adminId,
@@ -370,9 +351,8 @@ export const approveKyc = async ({
       },
       update: {},
     });
-    const user = await tx.user.update({
+    const user = await tx.user.findUniqueOrThrow({
       where: { id: vendorUserId },
-      data: { isActive: true },
       select: { id: true, email: true, firstName: true, isActive: true },
     });
     const documents = await tx.vendorKycDocument.findMany({
@@ -392,9 +372,6 @@ export const approveKyc = async ({
   });
 };
 
-// Admin rejects the KYC — re-activates the User so the vendor can log
-// back in, see the rejection reason, and resubmit a corrected KYC.
-// (A second submission will flip isActive back to false.)
 export const rejectKyc = async ({
   vendorUserId,
   adminId,
@@ -438,9 +415,8 @@ export const rejectKyc = async ({
       where: { vendorUserId },
       data: { status: 'INACTIVE', reviewedAt: new Date(), reviewedByAdminId: adminId },
     });
-    const user = await tx.user.update({
+    const user = await tx.user.findUniqueOrThrow({
       where: { id: vendorUserId },
-      data: { isActive: true },
       select: { id: true, email: true, firstName: true, isActive: true },
     });
     const documents = await tx.vendorKycDocument.findMany({

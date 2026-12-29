@@ -7,7 +7,7 @@ export const vendorApprovedNoticeTemplate = ({ firstName, loginUrl }) => {
     `Hi ${safeName},`,
     '',
     `Great news — your Epic Wedplanner vendor account has been approved by our team.`,
-    `You can now log in and use your approved account.`,
+    `Your business verification is complete. Visit your dashboard to manage your vendor profile.`,
     '',
     `Log in: ${safeLoginUrl}`,
     '',
@@ -20,7 +20,7 @@ export const vendorApprovedNoticeTemplate = ({ firstName, loginUrl }) => {
   <div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;">
     <h2 style="margin:0 0 16px;font-size:20px;color:#16a34a;">Your account is approved</h2>
     <p style="margin:0 0 16px;font-size:14px;line-height:1.5;">Hi ${safeName}, your Epic Wedplanner vendor account has been approved by our team.</p>
-    <p style="margin:0 0 20px;font-size:14px;line-height:1.5;">You can now log in and use your approved account.</p>
+    <p style="margin:0 0 20px;font-size:14px;line-height:1.5;">Your business verification is complete. Visit your dashboard to manage your vendor profile.</p>
     <p style="margin:0 0 24px;">
       <a href="${safeLoginUrl}" style="background:#0f172a;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600;">Log in to Epic Wedplanner</a>
     </p>

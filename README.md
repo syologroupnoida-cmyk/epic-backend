@@ -60,15 +60,30 @@ KYC submission does **not** copy public business fields into `VendorProfile`. It
 ## Vendor lifecycle
 
 1. Vendor registration creates a `User` and an empty `VendorProfile` with `kycStatus=PENDING` and `profileStatus=DRAFT`.
-2. The vendor frontend loads active cities from `GET /api/v1/cities`, the vendor selects one primary operating city, and the final `POST /api/v1/vendor/kyc` body includes its required `primaryCityId`. The form also captures a separate legal business address with required `city` and `countryCode`; the current India-only API requires and normalizes the country code to `IN`. On submission, the backend checks saved `VendorKycDocument` rows and stores the business and address snapshot in `VendorKyc`. The same transaction sets `VendorProfile.kycStatus` to `SUBMITTED`, deactivates the account and revokes refresh tokens during review.
-3. An admin approves the submitted KYC. Approval verifies the documents and that the selected city is still active, assigns the stored `primaryCityId` to the draft `VendorProfile`, reactivates the user, and converts the approved selected subcategories into `VendorCapability` rows. Legacy KYC rows without a city ID may use name-based fallback matching during approval.
+2. The vendor frontend loads active cities from `GET /api/v1/cities`, the vendor selects one primary operating city, and the final `POST /api/v1/vendor/kyc` body includes its required `primaryCityId`. The form also captures a separate legal business address with required `city` and `countryCode`; the current India-only API requires and normalizes the country code to `IN`. On submission, the backend checks saved `VendorKycDocument` rows and stores the business and address snapshot in `VendorKyc`. The same transaction sets `VendorProfile.kycStatus` to `SUBMITTED`. The vendor stays logged in during review.
+3. An admin approves the submitted KYC. Approval verifies the documents and that the selected city is still active, assigns the stored `primaryCityId` to the draft `VendorProfile`, and converts the approved selected subcategories into `VendorCapability` rows. Legacy KYC rows without a city ID may use name-based fallback matching during approval.
 4. The approved vendor reviews and edits the draft with `PATCH /api/v1/vendor/profile`. The vendor can view services with `GET /api/v1/vendor/capabilities` and directly replace selected active categories/subcategories with `PUT /api/v1/vendor/capabilities`; this changes only that vendor's selections, never the admin-owned catalog.
 5. To publish, the vendor sets `profileStatus` to `ACTIVE`. `businessName`, `about`, a generated slug, and an active `primaryCityId` must be present.
 6. Public discovery uses `GET /api/v1/marketplace/vendors`; selecting a vendor uses `GET /api/v1/marketplace/vendors/:slug`. A vendor appears only while its user account and primary city are active, KYC is approved, and the profile is `ACTIVE`. Only approved capabilities whose category and subcategory are active are returned.
 
-A rejected application changes KYC to `REJECTED`, suspends the profile, deactivates existing capabilities, reactivates the user, and allows a corrected KYC resubmission.
+A rejected application changes KYC to `REJECTED`, suspends the profile, deactivates existing capabilities, and allows a corrected KYC resubmission.
 
 `VendorProfile.primaryCityId` represents one main business/base city; it is not the vendor's complete coverage area. When service listings are implemented, each listing can serve multiple active cities through `ListingServiceArea`. A venue-property listing instead has one physical city. This lets the same vendor offer different services in different cities without storing an array of cities on KYC or the profile.
+
+## Vendor dashboard
+
+After login, route vendors to the dashboard using `data.user.vendorProfile.nextStep` (always `DASHBOARD`). Call `GET /api/v1/vendor/dashboard/status` with the vendor bearer token after login, after submission and when returning to the dashboard. Read the latest status from this endpoint rather than caching the login response.
+
+| KYC | Dashboard action | Access |
+|---|---|---|
+| PENDING | COMPLETE_KYC | Save documents and submit the business form |
+| SUBMITTED | AWAITING_APPROVAL | View the submitted KYC while review is pending |
+| REJECTED | RESUBMIT_KYC | Show rejectionReason, edit and resubmit |
+| APPROVED | DASHBOARD | Manage vendor features according to permissions |
+
+Check `data.missingDocuments` for required PAN and Aadhaar records. The submit button also requires a valid business form. Use `data.permissions` for buttons and `data.services` and `data.venues` for blockers and slot counts. Draft creation requires the corresponding approved capability. Active limits describe plan capacity separately. Listing payload validation still applies. Approved vendors receive the active paid subscription or the default Free plan. A missing plan produces `NO_EFFECTIVE_PLAN` in slotBlockers.
+
+KYC review never changes account activation. For older deployments, review inactive vendors with submitted KYC before rollout. Restore access only for accounts disabled solely by the old submission flow. Previously revoked sessions require a fresh login.
 
 ## Routes
 
@@ -146,7 +161,7 @@ Document numbers can be checked before submission through `POST /api/v1/vendor/k
 Registration captures the account holder's name, mobile number, email address, and password. The final `POST /api/v1/vendor/kyc` form separately captures the company and KYC contact details.
 The current public form accepts `servicecategoriesIds` and `servicesSubCategoryIds` arrays (the canonical `serviceCategoryIds` and `serviceSubcategoryIds` names remain supported). It also captures the required `primaryCityId`, company/contact details, legal business address (including required `city` and India-only `countryCode`), description, social links, referral sources, source notes, and the vendor's document checklist. Every submitted catalog ID must exist, every selected subcategory must belong to one of the selected categories, and `primaryCityId` must identify an active city. Document checklist values are declarations only; only an admin can set the actual document verification status. Public logos are uploaded after approval and saved on `VendorProfile`.
 
-An admin lists submissions with `GET /api/v1/admin/vendor-kyc`, reviews the documents, and calls `POST /api/v1/admin/vendor-kyc/:userId/approve` or `/reject`. Approval activates the vendor account, creates the approved capability projection, and initializes a draft public business profile. It does not publish the profile automatically. Rejection records a reason and lets the vendor resubmit.
+An admin lists submissions with `GET /api/v1/admin/vendor-kyc`, reviews the documents, and calls `POST /api/v1/admin/vendor-kyc/:userId/approve` or `/reject`. Approval creates approved capabilities and initializes a draft public business profile. It does not publish the profile automatically. Rejection records a reason and lets the vendor resubmit.
 
 ## Vendor classification
 

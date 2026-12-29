@@ -4,7 +4,7 @@ import { sendError } from '../utils/response.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { findUserById } from '../repositories/user.repository.js';
 import { findVendorKycStatus } from '../repositories/vendorKyc.repository.js';
-import { deriveVendorNextStep } from '../services/auth/_helpers.js';
+import { vendorLoginProfile } from '../services/auth/_helpers.js';
 import { ApiError } from '../utils/ApiError.js';
 import {
   setRefreshCookie,
@@ -182,11 +182,7 @@ export const me = asyncHandler(async (req, res) => {
   // mirror the same routing logic post-login when the user refreshes the page.
   if (user.role === 'VENDOR') {
     const vendorProfile = await findVendorKycStatus(user.id);
-    const kycStatus = vendorProfile?.kycStatus ?? 'NOT_SUBMITTED';
-    user.vendorProfile = {
-      kycStatus,
-      nextStep: deriveVendorNextStep(kycStatus),
-    };
+    user.vendorProfile = vendorLoginProfile(vendorProfile);
   }
 
   return sendSuccess(res, {

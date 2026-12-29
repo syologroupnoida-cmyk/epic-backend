@@ -36,7 +36,7 @@ export const getCardAction = ({ cardPlan, currentPlan }) => {
   return 'DOWNGRADE_UNAVAILABLE';
 };
 
-export const getEffectiveSubscription = async (vendorUserId) => {
+export const getEffectiveSubscription = async (vendorUserId, { allowMissing = false } = {}) => {
   const paidSubscription = await subscriptionRepo.findActivePaidSubscription(vendorUserId);
   if (paidSubscription) {
     return {
@@ -55,6 +55,7 @@ export const getEffectiveSubscription = async (vendorUserId) => {
 
   const freePlan = await subscriptionRepo.findActiveDefaultPlan();
   if (!freePlan) {
+    if (allowMissing) return null;
     throw ApiError.conflict('No active default Free subscription plan is configured. Ask an administrator to activate one.');
   }
   return { source: 'DEFAULT_FREE_PLAN', subscription: null, plan: freePlan };

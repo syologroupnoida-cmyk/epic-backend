@@ -1,3 +1,5 @@
+import { getDashboardStatus } from '../../services/vendorDashboard.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 import { Router } from 'express';
 import { sendSuccess } from '../../utils/response.js';
 import { validateRequest } from '../../middlewares/validation.middleware.js';
@@ -56,6 +58,14 @@ router.get('/ping', (req, res) =>
     data: { user: req.user },
   }),
 );
+
+router.get('/dashboard/status', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  return sendSuccess(res, {
+    message: 'Vendor dashboard status retrieved.',
+    data: await getDashboardStatus(req.user.id),
+  });
+}));
 
 // ---- KYC status + final submission ----
 router.get('/kyc', kycController.getMyKycStatus);

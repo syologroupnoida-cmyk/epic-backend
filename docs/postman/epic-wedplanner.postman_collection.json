@@ -1089,6 +1089,26 @@
           "response": []
         },
         {
+          "name": "Vendor dashboard status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/vendor/dashboard/status",
+            "description": "Call after vendor login and KYC changes. Read permissions, subscription, services and venues.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{vendorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Get my KYC",
           "request": {
             "method": "GET",

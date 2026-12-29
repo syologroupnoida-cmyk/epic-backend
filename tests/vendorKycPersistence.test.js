@@ -64,8 +64,6 @@ test('KYC submission advances only profile verification state', async (t) => {
       upsert: asyncSpy(null),
       findMany: asyncSpy(documents),
     },
-    user: { update: asyncSpy(null) },
-    refreshToken: { updateMany: asyncSpy(null) },
   };
 
   mockPrismaTransaction(t, tx);
@@ -201,7 +199,7 @@ test('KYC approval initializes public profile fields and approved capabilities',
       update: updateProfile,
     },
     user: {
-      update: asyncSpy({ id: vendorUserId, isActive: true }),
+      findUniqueOrThrow: asyncSpy({ id: vendorUserId, isActive: true }),
     },
   };
 
@@ -337,7 +335,7 @@ test('KYC approval resolves a legacy city-name snapshot when no primary city ID 
       findMany: asyncSpy([]),
     },
     vendorWallet: { upsert: asyncSpy(null) },
-    user: { update: asyncSpy({ id: vendorUserId, isActive: true }) },
+    user: { findUniqueOrThrow: asyncSpy({ id: vendorUserId, isActive: true }) },
   };
 
   mockPrismaTransaction(t, tx);
@@ -383,8 +381,6 @@ test('submit reads saved documents and requires both PAN and Aadhaar', async t =
     vendorProfile: { updateMany: asyncSpy({ count: 1 }), update: asyncSpy({}) },
     vendorKycDocument: { findMany: asyncSpy(rows) },
     vendorKyc: { upsert },
-    user: { update: asyncSpy(null) },
-    refreshToken: { updateMany: asyncSpy(null) },
   });
   const submit = () => upsertKycAndMarkSubmitted({ vendorUserId: 'v1', kyc: {} });
   await assert.rejects(submit(), /PAN and Aadhaar/);
